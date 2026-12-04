@@ -1,0 +1,3188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="neon_noir">
+  <title>Laberinto Demostrativo — Reto Pac-Man · Séptimo Año A</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces */
+      --background: #0a0a12;
+      --surface-container-low: #111118;
+      --surface-container: #141422;
+      --surface-container-high: #1e1e30;
+
+      /* Text */
+      --on-surface: #e8e0f0;
+      --on-surface-variant: #a098b0;
+
+      /* Lines */
+      --outline: #5a5068;
+      --outline-variant: #302840;
+
+      /* Neon accents */
+      --primary: #ff2d78;
+      --on-primary: #1a0010;
+      --primary-container: #b3004e;
+      --on-primary-container: #ffe0ec;
+      --secondary: #00ffcc;
+      --tertiary: #ffe04a;
+      --error: #ff4444;
+      --on-error: #1a0000;
+
+      /* Data series */
+      --data-1: #ff2d78;
+      --data-2: #00ffcc;
+      --data-3: #ffe04a;
+      --data-4: #b388ff;
+      --data-context: #6e6680;
+
+      /* Fonts */
+      --font-headline: 'Sora', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --glow-text: 0 0 8px currentColor;
+      --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+      --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+      --glow-tertiary: 0 0 16px color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
+      --neon-border-cyan: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+      --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+      --neon-inset-cyan: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+      --scanlines: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px);
+
+      /* Shared semantic & focus tokens */
+      --positive: #00ffcc;
+      --warning: #ffe04a;
+      --focus: #00ffcc;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Extra tokens for overlays & certificate */
+      --scrim: color-mix(in srgb, var(--background) 88%, transparent);
+      --surface-badge-warn: color-mix(in srgb, var(--tertiary) 12%, var(--surface-container));
+      --surface-badge-ok: color-mix(in srgb, var(--secondary) 12%, var(--surface-container));
+      --surface-badge-err: color-mix(in srgb, var(--error) 14%, var(--surface-container));
+      --surface-badge-pink: color-mix(in srgb, var(--primary) 14%, var(--surface-container));
+      --print-bg: #ffffff;
+      --print-ink: #111118;
+      --print-muted: #302840;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--scanlines);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .hero-header {
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .hero-copy {
+      max-width: 65ch;
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .hero-lede {
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 62ch;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Neon panels & buttons */
+    .neon-panel {
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .neon-panel.is-cyan {
+      border: var(--neon-border-cyan);
+      box-shadow: var(--neon-inset-cyan);
+    }
+    .neon-panel.is-neutral {
+      border: 1px solid var(--outline-variant);
+      box-shadow: none;
+    }
+
+    .btn-neon {
+      background: var(--surface-container);
+      color: var(--primary);
+      border: var(--neon-border-lit);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: box-shadow var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-neon:hover:not(:disabled) {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+      text-shadow: var(--glow-text);
+      background: var(--surface-container-high);
+    }
+    .btn-neon:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn-neon.is-cyan {
+      color: var(--secondary);
+      border-color: color-mix(in srgb, var(--secondary) 50%, transparent);
+    }
+    .btn-neon.is-cyan:hover:not(:disabled) {
+      border-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+      text-shadow: var(--glow-text);
+    }
+    .btn-neon.is-tertiary {
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 50%, transparent);
+    }
+    .btn-neon.is-tertiary:hover:not(:disabled) {
+      border-color: var(--tertiary);
+      box-shadow: var(--glow-tertiary);
+      text-shadow: var(--glow-text);
+    }
+    .btn-neon:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Main Workspace Layout: Asymmetric HUD */
+    .arcade-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* HUD Stats Grid */
+    .hud-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .stat-tile {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .stat-tile.is-highlight {
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .stat-value {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+    .stat-value.is-pink {
+      color: var(--primary);
+      text-shadow: var(--glow-text);
+    }
+    .stat-value.is-cyan {
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+    }
+    .lives-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 28px;
+    }
+
+    /* Mission & Feedback Strip */
+    .mission-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--neon-border-cyan);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .mission-text {
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+    .mission-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--secondary);
+      color: var(--secondary);
+      background: var(--surface-badge-ok);
+    }
+    .mission-tag.is-boss {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--surface-badge-pink);
+    }
+
+    .feedback-bar {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      margin-bottom: var(--space-md);
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .feedback-bar.is-ok {
+      border-color: var(--secondary);
+      background: var(--surface-badge-ok);
+      color: var(--on-surface);
+    }
+    .feedback-bar.is-err {
+      border-color: var(--error);
+      background: var(--surface-badge-err);
+      color: var(--on-surface);
+    }
+    .feedback-bar.is-warn {
+      border-color: var(--tertiary);
+      background: var(--surface-badge-warn);
+      color: var(--on-surface);
+    }
+
+    /* Canvas Stage */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      background: var(--background);
+      border: var(--neon-border);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 13 / 9;
+      background: var(--background);
+      touch-action: none;
+    }
+
+    /* In-stage Overlays */
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--scrim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: var(--space-lg);
+      gap: var(--space-md);
+      z-index: 5;
+    }
+    .stage-overlay[hidden] {
+      display: none;
+    }
+    .overlay-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--tertiary);
+      border: 1px solid var(--tertiary);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-badge-warn);
+    }
+    .overlay-badge.is-boss {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: var(--surface-badge-pink);
+    }
+    .overlay-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .overlay-desc {
+      max-width: 48ch;
+      margin: 0;
+      color: var(--on-surface-variant);
+    }
+    .overlay-words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-xs);
+      max-width: 46ch;
+    }
+    .word-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--secondary);
+      color: var(--secondary);
+      background: var(--surface-container);
+    }
+    .overlay-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    /* Collected words tracker */
+    .collected-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .collected-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+    }
+    .collected-chip.is-found {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      background: var(--surface-badge-ok);
+    }
+
+    /* Controls Dock (Keyboard hint + Mobile D-Pad) */
+    .controls-dock {
+      margin-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+    }
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 52px);
+      gap: var(--space-sm);
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    .dpad-btn {
+      width: 52px;
+      height: 52px;
+      min-width: 44px;
+      min-height: 44px;
+      background: var(--surface-container);
+      color: var(--secondary);
+      border: var(--neon-border-cyan);
+      border-radius: var(--rounded);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .dpad-btn:hover,
+    .dpad-btn.is-pressed {
+      background: var(--surface-container-high);
+      border-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+
+    .controls-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-width: 34ch;
+    }
+    .kbd-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      color: var(--on-surface-variant);
+    }
+    .kbd-key {
+      border: 1px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    /* Sidebar Column */
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-heading {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    /* Level Stepper List */
+    .level-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .level-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      font-size: var(--body-size);
+    }
+    .level-item.is-active {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      box-shadow: var(--neon-inset);
+    }
+    .level-item.is-done {
+      border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+    }
+    .level-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+    .level-item.is-active .level-code {
+      color: var(--primary);
+    }
+    .level-item.is-done .level-code {
+      color: var(--secondary);
+    }
+
+    /* Grammar Reference Cards */
+    .grammar-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--body-size);
+    }
+    .grammar-table th,
+    .grammar-table td {
+      text-align: left;
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    .grammar-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .grammar-row.is-active-group {
+      background: var(--surface-container-high);
+    }
+    .grammar-group-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+      text-transform: uppercase;
+    }
+    .grammar-note {
+      margin: var(--space-sm) 0 0 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Victory & Certificate Section */
+    .victory-section {
+      margin-top: var(--space-md);
+    }
+    .victory-section[hidden] {
+      display: none;
+    }
+    .victory-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .form-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+    .neon-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid var(--primary);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+    }
+    .neon-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+    .form-error {
+      min-height: 1.25rem;
+      font-size: var(--label-size);
+      color: var(--error);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    /* Certificate Card */
+    .certificate-frame {
+      background: var(--surface-container-low);
+      border: 2px solid var(--secondary);
+      box-shadow: var(--neon-inset-cyan);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      position: relative;
+    }
+    .certificate-inner {
+      border: 1px solid var(--primary);
+      padding: var(--space-lg);
+      border-radius: var(--rounded);
+      text-align: center;
+    }
+    .cert-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .cert-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .cert-subtitle {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--secondary);
+      margin: 0 0 var(--space-lg) 0;
+    }
+    .cert-student-name {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+      font-weight: 800;
+      color: var(--primary);
+      text-shadow: var(--glow-text);
+      margin: var(--space-sm) auto;
+      padding-bottom: var(--space-xs);
+      border-bottom: 1px solid var(--outline);
+      max-width: 26ch;
+    }
+    .cert-course {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md) 0;
+    }
+    .cert-body {
+      max-width: 60ch;
+      margin: 0 auto var(--space-lg) auto;
+      color: var(--on-surface-variant);
+    }
+    .cert-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .cert-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--secondary);
+      border-radius: var(--rounded);
+      color: var(--secondary);
+      background: var(--surface-badge-ok);
+    }
+    .cert-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      align-items: flex-end;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .cert-sig-block {
+      min-width: 220px;
+      text-align: center;
+    }
+    .cert-sig-line {
+      border-top: 1px solid var(--outline);
+      padding-top: var(--space-xs);
+      margin-top: var(--space-xs);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .cert-sig-role {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .cert-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .source-footer {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Container queries */
+    .hud-wrapper { container-type: inline-size; }
+    @container (max-width: 520px) {
+      .hud-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .arcade-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .victory-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .hud-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .controls-dock {
+        justify-content: center;
+      }
+      .certificate-frame {
+        padding: var(--space-md);
+      }
+      .certificate-inner {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: var(--print-bg);
+        color: var(--print-ink);
+      }
+      .hero-header,
+      .arcade-layout,
+      .victory-form-panel,
+      .cert-actions,
+      .source-footer {
+        display: none !important;
+      }
+      .victory-section {
+        display: block !important;
+      }
+      .victory-grid {
+        grid-template-columns: 1fr;
+      }
+      .certificate-frame {
+        border: 3px solid var(--print-ink);
+        box-shadow: none;
+        background: var(--print-bg);
+        color: var(--print-ink);
+      }
+      .cert-title,
+      .cert-student-name,
+      .cert-course,
+      .cert-sig-line {
+        color: var(--print-ink) !important;
+        text-shadow: none !important;
+      }
+      .cert-body,
+      .cert-sig-role,
+      .cert-kicker,
+      .cert-subtitle,
+      .cert-badge {
+        color: var(--print-muted) !important;
+        border-color: var(--print-muted) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="hero-header">
+      <div class="hero-copy">
+        <p class="kicker">Séptimo Año A · Lengua y Literatura · Modo Arcade</p>
+        <h1 class="hero-title">Laberinto Demostrativo: Reto Pac-Man</h1>
+        <p class="hero-lede">Recorre los 6 niveles, devora únicamente los pronombres demostrativos correctos, esquiva los distractores y vence al Guardián Léxico para obtener tu Diploma Gamer.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-sound" class="btn-neon is-cyan" onclick="toggleSound()">Sonido: ON</button>
+        <button type="button" id="btn-music" class="btn-neon" onclick="toggleMusic()">Música: OFF</button>
+        <button type="button" id="btn-pause" class="btn-neon is-tertiary" onclick="togglePause()">Pausa</button>
+      </div>
+    </header>
+
+    <main class="arcade-layout">
+      <!-- Primary Game Console -->
+      <section class="neon-panel hud-wrapper" aria-label="Consola de juego arcade">
+        <div class="hud-stats">
+          <div class="stat-tile is-highlight">
+            <span class="stat-label">Nivel</span>
+            <div class="stat-value is-pink" id="hud-level">1 / 6</div>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Puntuación</span>
+            <div class="stat-value is-cyan" id="hud-score">0000</div>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Vidas</span>
+            <div class="lives-row" id="hud-lives" aria-label="Vidas restantes"></div>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Meta</span>
+            <div class="stat-value" id="hud-progress">0 / 5</div>
+          </div>
+        </div>
+
+        <div class="mission-banner">
+          <div class="mission-text" id="mission-instruction">
+            Nivel 1: Recolecta solo pronombres de <strong>cercanía</strong>.
+          </div>
+          <span class="mission-tag" id="mission-badge">Cercanía</span>
+        </div>
+
+        <div class="feedback-bar" id="feedback-bar" role="status" aria-live="polite">
+          <span id="feedback-text">Presiona Iniciar Nivel y usa las flechas, WASD o el D-pad táctil.</span>
+          <span class="level-code" id="high-score-label">Récord: 0000</span>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="game-canvas" width="936" height="648" aria-label="Laberinto interactivo estilo Pac-Man"></canvas>
+
+          <div class="stage-overlay" id="stage-overlay">
+            <span class="overlay-badge" id="overlay-badge">Nivel 1 de 6</span>
+            <h2 class="overlay-title" id="overlay-title">Sector Cercanía</h2>
+            <p class="overlay-desc" id="overlay-desc">
+              Captura los pronombres demostrativos que indican cercanía respecto al hablante. ¡Cuidado con los fantasmas y las palabras distractoras!
+            </p>
+            <div class="overlay-words" id="overlay-words"></div>
+            <div class="overlay-actions" id="overlay-actions">
+              <button type="button" class="btn-neon is-cyan" id="btn-overlay-primary" onclick="handleOverlayPrimary()">Iniciar Nivel</button>
+              <button type="button" class="btn-neon" id="btn-overlay-secondary" onclick="handleOverlaySecondary()" hidden>Reiniciar desde Nivel 1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="collected-strip" id="collected-strip" aria-label="Palabras objetivo del nivel"></div>
+
+        <div class="controls-dock">
+          <div class="dpad-grid" role="group" aria-label="Controles táctiles de dirección">
+            <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Mover arriba">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
+            </button>
+            <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Mover izquierda">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Mover abajo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Mover derecha">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="controls-info">
+            <div class="kbd-row">
+              <span class="kbd-key">↑ ↓ ← →</span>
+              <span>o</span>
+              <span class="kbd-key">W A S D</span>
+              <span>Moverse</span>
+            </div>
+            <div class="kbd-row">
+              <span class="kbd-key">Espacio</span>
+              <span>Pausar / Continuar</span>
+              <span class="kbd-key">⚡ Orbe</span>
+              <span>Modo Escudo</span>
+            </div>
+            <p class="grammar-note">
+              Los túneles laterales conectan ambos bordes del laberinto para escapar de los fantasmas.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sidebar: Progress & Grammar Guide -->
+      <aside class="sidebar-stack" aria-label="Progreso y guía gramatical">
+        <section class="neon-panel is-cyan">
+          <h2 class="panel-heading">Mapa de los 6 Niveles</h2>
+          <ol class="level-list" id="level-list"></ol>
+        </section>
+
+        <section class="neon-panel is-neutral">
+          <h2 class="panel-heading">Guía de Pronombres Demostrativos</h2>
+          <table class="grammar-table">
+            <thead>
+              <tr>
+                <th>Distancia</th>
+                <th>Formas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="grammar-row" id="guide-cercania">
+                <td><span class="grammar-group-name">Cercanía</span></td>
+                <td>este, esta, esto, estos, estas</td>
+              </tr>
+              <tr class="grammar-row" id="guide-media">
+                <td><span class="grammar-group-name">Dist. Media</span></td>
+                <td>ese, esa, eso, esos, esas</td>
+              </tr>
+              <tr class="grammar-row" id="guide-lejania">
+                <td><span class="grammar-group-name">Lejanía</span></td>
+                <td>aquel, aquella, aquello, aquellos, aquellas</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="grammar-note">
+            Los pronombres demostrativos sustituyen al sustantivo e indican distancia. Evita los distractores: personales (yo, tú, nosotros), posesivos (mío, tuyo, suyo) o adverbios (aquí, allá).
+          </p>
+        </section>
+
+        <section class="neon-panel is-neutral">
+          <h2 class="panel-heading">Diploma Gamer Épico</h2>
+          <p class="grammar-note" id="diploma-status-text">
+            Supera los 6 niveles y derrota al Guardián Léxico para desbloquear tu certificado oficial de Séptimo Año A.
+          </p>
+          <div style="margin-top: var(--space-sm);">
+            <button type="button" class="btn-neon is-tertiary" id="btn-open-diploma" onclick="scrollToVictory()" disabled>
+              Diploma Bloqueado
+            </button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Victory & Certificate Section -->
+    <section class="neon-panel is-cyan victory-section" id="victory-section" hidden aria-label="Pantalla de Victoria y Certificado Gamer">
+      <div class="victory-grid">
+        <div class="victory-form-panel">
+          <p class="kicker">¡Misión Épica Completada!</p>
+          <h2 class="panel-heading">Reclama tu Reconocimiento Gamer</h2>
+          <p class="hero-lede" id="victory-summary-stats">
+            Has completado los 6 niveles del desafío con éxito.
+          </p>
+
+          <form id="certificate-form" onsubmit="generateCertificate(event)" style="margin-top: var(--space-md);">
+            <div class="form-field">
+              <label class="form-label" for="student-name">Nombre completo del estudiante</label>
+              <input class="neon-input" type="text" id="student-name" maxlength="60" placeholder="Ej.: Sofía Valentina Pérez" autocomplete="name">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="student-section">Curso / Paralelo</label>
+              <input class="neon-input" type="text" id="student-section" maxlength="30" value="Séptimo Año A">
+            </div>
+            <p class="form-error" id="cert-form-error" role="alert"></p>
+            <button type="submit" class="btn-neon is-cyan">Generar Certificado Gamer</button>
+          </form>
+        </div>
+
+        <div>
+          <article class="certificate-frame" id="certificate-card" aria-label="Certificado de Reconocimiento Gamer Épico">
+            <div class="certificate-inner">
+              <p class="cert-kicker">Reconocimiento Gamer Épico · Nivel Boss Superado</p>
+              <h3 class="cert-title">Certificado de Maestría</h3>
+              <p class="cert-subtitle">Pronombres Demostrativos · Lengua y Literatura</p>
+
+              <p class="cert-body" style="margin-bottom: var(--space-xs);">Se otorga el presente diploma gamer a:</p>
+              <div class="cert-student-name" id="cert-display-name">Campeón / Campeona de Séptimo A</div>
+              <p class="cert-course" id="cert-display-course">Estudiante de Séptimo Año A</p>
+
+              <p class="cert-body" id="cert-display-body">
+                Por haber superado los 6 niveles del Laberinto Demostrativo y derrotado al Guardián Léxico en el Nivel Boss, acreditando excelencia y maestría en el reconocimiento de los pronombres demostrativos de cercanía, distancia media y lejanía.
+              </p>
+
+              <div class="cert-badges">
+                <span class="cert-badge">Cercanía · 100%</span>
+                <span class="cert-badge">Distancia Media · 100%</span>
+                <span class="cert-badge">Lejanía · 100%</span>
+                <span class="cert-badge" id="cert-score-badge">Puntaje: 0000</span>
+              </div>
+
+              <div class="cert-footer">
+                <div class="cert-sig-block">
+                  <svg width="160" height="36" viewBox="0 0 160 36" fill="none" aria-hidden="true">
+                    <path d="M12 26 C26 6, 40 30, 56 14 C68 4, 72 28, 88 18 C102 10, 114 26, 148 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color: var(--secondary);"/>
+                  </svg>
+                  <div class="cert-sig-line">Ing./Mg. Jury Navas</div>
+                  <div class="cert-sig-role">Docente · Reconocimiento Especial</div>
+                  <p class="grammar-note" style="margin-top: var(--space-xs);">
+                    ¡Felicitaciones por culminar este reto épico!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <div class="cert-actions">
+            <button type="button" class="btn-neon is-cyan" onclick="downloadCertificatePng()">Descargar Diploma (PNG)</button>
+            <button type="button" class="btn-neon is-tertiary" onclick="window.print()">Imprimir Diploma</button>
+            <button type="button" class="btn-neon" onclick="restartFullGame()">Jugar Otra Vez</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>Fuente pedagógica: Lengua y Literatura 7 · Pronombres Demostrativos</span>
+      <span>Séptimo Año A · Laberinto Demostrativo Arcade</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. TOKENS & PALETTE SYNCED FROM :ROOT
+      // =========================================================
+      function readCssVar(name, fallback) {
+        const val = getComputedStyle(document.documentElement).getPropertyValue(name);
+        return val ? val.trim() : fallback;
+      }
+
+      const PALETTE = {
+        bg: readCssVar('--background', '#0a0a12'),
+        surfaceLow: readCssVar('--surface-container-low', '#111118'),
+        surface: readCssVar('--surface-container', '#141422'),
+        surfaceHigh: readCssVar('--surface-container-high', '#1e1e30'),
+        text: readCssVar('--on-surface', '#e8e0f0'),
+        textMuted: readCssVar('--on-surface-variant', '#a098b0'),
+        outline: readCssVar('--outline', '#5a5068'),
+        outlineVariant: readCssVar('--outline-variant', '#302840'),
+        pink: readCssVar('--primary', '#ff2d78'),
+        cyan: readCssVar('--secondary', '#00ffcc'),
+        yellow: readCssVar('--tertiary', '#ffe04a'),
+        violet: readCssVar('--data-4', '#b388ff'),
+        error: readCssVar('--error', '#ff4444')
+      };
+
+      // =========================================================
+      // 2. MAZE DEFINITIONS (13x9, ALL CONNECTED, SIDE TUNNEL AT ROW 4)
+      // =========================================================
+      const MAZE_ROWS = 9;
+      const MAZE_COLS = 13;
+      const TILE = 72; // 936 x 648 canvas
+
+      const MAZES = [
+        // Maze A (Levels 1 & 4)
+        [
+          `#############`,
+          `#.....#.....#`,
+          `#.##.....##.#`,
+          `#....#.#....#`,
+          `..#...G...#..`,
+          `#....###....#`,
+          `#.##..P..##.#`,
+          `#...........#`,
+          `#############`
+        ],
+        // Maze B (Levels 2 & 5)
+        [
+          `#############`,
+          `#...#...#...#`,
+          `#.#...#...#.#`,
+          `#.#.#...#.#.#`,
+          `......G......`,
+          `#.#.#.#.#.#.#`,
+          `#.#...P...#.#`,
+          `#...#...#...#`,
+          `#############`
+        ],
+        // Maze C (Levels 3 & 6 Boss)
+        [
+          `#############`,
+          `#...........#`,
+          `#.###.#.###.#`,
+          `#...........#`,
+          `..#.#.G.#.#..`,
+          `#...#...#...#`,
+          `#.#...P...#.#`,
+          `#....###....#`,
+          `#############`
+        ]
+      ];
+
+      // =========================================================
+      // 3. LEVEL & GRAMMAR CURRICULUM DATA
+      // =========================================================
+      const DISTRACTOR_REASONS = {
+        yo: `«yo» es un pronombre personal`,
+        tu: `«tú» es un pronombre personal`,
+        el: `«él» es un pronombre personal`,
+        nosotros: `«nosotros» es un pronombre personal`,
+        ellos: `«ellos» es un pronombre personal`,
+        ustedes: `«ustedes» es un pronombre personal`,
+        contigo: `«contigo» es un pronombre personal`,
+        mio: `«mío» es un pronombre posesivo`,
+        mia: `«mía» es un pronombre posesivo`,
+        tuyo: `«tuyo» es un pronombre posesivo`,
+        suyo: `«suyo» es un pronombre posesivo`,
+        suyos: `«suyos» es un pronombre posesivo`,
+        nuestro: `«nuestro» es un pronombre posesivo`,
+        aqui: `«aquí» es un adverbio de lugar`,
+        alli: `«allí» es un adverbio de lugar`,
+        alla: `«allá» es un adverbio de lugar`,
+        ahora: `«ahora» es un adverbio de tiempo`,
+        entonces: `«entonces» es un adverbio de tiempo`,
+        jamas: `«jamás» es un adverbio de negación`,
+        cerca: `«cerca» es un adverbio de lugar`,
+        casa: `«casa» es un sustantivo común`,
+        libro: `«libro» es un sustantivo común`,
+        arbol: `«árbol» es un sustantivo común`,
+        correr: `«correr» es un verbo en infinitivo`,
+        quien: `«quien» es un pronombre relativo/interrogativo`,
+        algo: `«algo» es un pronombre indefinido`,
+        nadie: `«nadie» es un pronombre indefinido`,
+        varios: `«varios» es un pronombre indefinido`,
+        cualquiera: `«cualquiera» es un pronombre indefinido`,
+        este_wrong: `«este» indica cercanía, no distancia media`,
+        esa_wrong: `«esa» indica distancia media, no lejanía`
+      };
+
+      const LEVELS = [
+        {
+          id: 1,
+          code: `Nivel 1`,
+          title: `Sector Cercanía`,
+          badge: `Cercanía`,
+          guideKey: `cercania`,
+          mazeIndex: 0,
+          wallColor: PALETTE.cyan,
+          instruction: `Nivel 1: Come SOLO pronombres demostrativos de <strong>cercanía</strong>.`,
+          introDesc: `Recolecta los 5 pronombres de cercanía (cerca de quien habla). Evita los distractores de otras clases gramaticales.`,
+          targets: [
+            { word: `este`, group: `cercanía` },
+            { word: `esta`, group: `cercanía` },
+            { word: `esto`, group: `cercanía` },
+            { word: `estos`, group: `cercanía` },
+            { word: `estas`, group: `cercanía` }
+          ],
+          distractors: [
+            { word: `yo`, reasonKey: `yo` },
+            { word: `casa`, reasonKey: `casa` },
+            { word: `aquí`, reasonKey: `aqui` },
+            { word: `mío`, reasonKey: `mio` }
+          ],
+          ghosts: [
+            { speed: 2.25, smartness: 0.2, color: PALETTE.pink, name: `Glitch` },
+            { speed: 2.15, smartness: 0.15, color: PALETTE.violet, name: `Eco` }
+          ],
+          isBoss: false
+        },
+        {
+          id: 2,
+          code: `Nivel 2`,
+          title: `Sector Distancia Media`,
+          badge: `Dist. Media`,
+          guideKey: `media`,
+          mazeIndex: 1,
+          wallColor: PALETTE.violet,
+          instruction: `Nivel 2: Come SOLO pronombres demostrativos de <strong>distancia media</strong>.`,
+          introDesc: `Identifica los 5 pronombres de distancia media (cerca de quien escucha). ¡Cuidado con «este» porque es de cercanía!`,
+          targets: [
+            { word: `ese`, group: `distancia media` },
+            { word: `esa`, group: `distancia media` },
+            { word: `eso`, group: `distancia media` },
+            { word: `esos`, group: `distancia media` },
+            { word: `esas`, group: `distancia media` }
+          ],
+          distractors: [
+            { word: `tú`, reasonKey: `tu` },
+            { word: `libro`, reasonKey: `libro` },
+            { word: `allí`, reasonKey: `alli` },
+            { word: `tuyo`, reasonKey: `tuyo` },
+            { word: `este`, reasonKey: `este_wrong` }
+          ],
+          ghosts: [
+            { speed: 2.45, smartness: 0.25, color: PALETTE.pink, name: `Glitch` },
+            { speed: 2.35, smartness: 0.22, color: PALETTE.yellow, name: `Sombra` }
+          ],
+          isBoss: false
+        },
+        {
+          id: 3,
+          code: `Nivel 3`,
+          title: `Sector Lejanía`,
+          badge: `Lejanía`,
+          guideKey: `lejania`,
+          mazeIndex: 2,
+          wallColor: PALETTE.cyan,
+          instruction: `Nivel 3: Come SOLO pronombres demostrativos de <strong>lejanía</strong>.`,
+          introDesc: `Encuentra los 5 pronombres de lejanía (lejos de ambos hablantes). Tres fantasmas patrullan el laberinto.`,
+          targets: [
+            { word: `aquel`, group: `lejanía` },
+            { word: `aquella`, group: `lejanía` },
+            { word: `aquello`, group: `lejanía` },
+            { word: `aquellos`, group: `lejanía` },
+            { word: `aquellas`, group: `lejanía` }
+          ],
+          distractors: [
+            { word: `él`, reasonKey: `el` },
+            { word: `árbol`, reasonKey: `arbol` },
+            { word: `allá`, reasonKey: `alla` },
+            { word: `suyo`, reasonKey: `suyo` },
+            { word: `esa`, reasonKey: `esa_wrong` }
+          ],
+          ghosts: [
+            { speed: 2.55, smartness: 0.3, color: PALETTE.pink, name: `Glitch` },
+            { speed: 2.45, smartness: 0.25, color: PALETTE.violet, name: `Eco` },
+            { speed: 2.4, smartness: 0.2, color: PALETTE.yellow, name: `Sombra` }
+          ],
+          isBoss: false
+        },
+        {
+          id: 4,
+          code: `Nivel 4`,
+          title: `Fusión Neutros y Plurales`,
+          badge: `Mixto I`,
+          guideKey: `all`,
+          mazeIndex: 0,
+          wallColor: PALETTE.pink,
+          instruction: `Nivel 4: Come <strong>cualquier pronombre demostrativo</strong> (cercanía, media o lejanía).`,
+          introDesc: `Desafío mixto de formas neutras y plurales. Al superar el nivel anterior ganaste un impulso para enfrentar a los 3 fantasmas.`,
+          targets: [
+            { word: `esto`, group: `cercanía` },
+            { word: `eso`, group: `distancia media` },
+            { word: `aquello`, group: `lejanía` },
+            { word: `estos`, group: `cercanía` },
+            { word: `esas`, group: `distancia media` },
+            { word: `aquellos`, group: `lejanía` }
+          ],
+          distractors: [
+            { word: `nosotros`, reasonKey: `nosotros` },
+            { word: `quien`, reasonKey: `quien` },
+            { word: `algo`, reasonKey: `algo` },
+            { word: `nuestro`, reasonKey: `nuestro` },
+            { word: `ahora`, reasonKey: `ahora` }
+          ],
+          ghosts: [
+            { speed: 2.75, smartness: 0.38, color: PALETTE.pink, name: `Glitch` },
+            { speed: 2.65, smartness: 0.32, color: PALETTE.violet, name: `Eco` },
+            { speed: 2.55, smartness: 0.3, color: PALETTE.yellow, name: `Sombra` }
+          ],
+          isBoss: false
+        },
+        {
+          id: 5,
+          code: `Nivel 5`,
+          title: `Prueba Maestra Mixta`,
+          badge: `Mixto II`,
+          guideKey: `all`,
+          mazeIndex: 1,
+          wallColor: PALETTE.violet,
+          instruction: `Nivel 5: Recolecta los <strong>7 pronombres demostrativos</strong> entre distractores difíciles.`,
+          introDesc: `¡Antesala del Jefe Final! 4 fantasmas patrullan el sector mientras distingues demostrativos de indefinidos y posesivos.`,
+          targets: [
+            { word: `esta`, group: `cercanía` },
+            { word: `esos`, group: `distancia media` },
+            { word: `aquella`, group: `lejanía` },
+            { word: `estos`, group: `cercanía` },
+            { word: `eso`, group: `distancia media` },
+            { word: `aquellas`, group: `lejanía` },
+            { word: `este`, group: `cercanía` }
+          ],
+          distractors: [
+            { word: `ellos`, reasonKey: `ellos` },
+            { word: `mía`, reasonKey: `mia` },
+            { word: `nadie`, reasonKey: `nadie` },
+            { word: `varios`, reasonKey: `varios` },
+            { word: `entonces`, reasonKey: `entonces` },
+            { word: `correr`, reasonKey: `correr` }
+          ],
+          ghosts: [
+            { speed: 2.95, smartness: 0.42, color: PALETTE.pink, name: `Glitch` },
+            { speed: 2.85, smartness: 0.36, color: PALETTE.violet, name: `Eco` },
+            { speed: 2.8, smartness: 0.34, color: PALETTE.yellow, name: `Sombra` },
+            { speed: 2.75, smartness: 0.3, color: PALETTE.cyan, name: `Bit` }
+          ],
+          isBoss: false
+        },
+        {
+          id: 6,
+          code: `Nivel 6 · BOSS`,
+          title: `El Guardián Léxico`,
+          badge: `BOSS FINAL`,
+          guideKey: `all`,
+          mazeIndex: 2,
+          wallColor: PALETTE.pink,
+          instruction: `NIVEL ÉPICO BOSS: Recolecta los <strong>7 pronombres demostrativos</strong> mientras escapas del Guardián Léxico.`,
+          introDesc: `¡Alerta máxima! El monstruo final es veloz, astuto y te persigue por la ruta más corta. Usa los túneles laterales y los orbes ⚡ de escudo para vencerlo.`,
+          targets: [
+            { word: `aquello`, group: `lejanía` },
+            { word: `estas`, group: `cercanía` },
+            { word: `esos`, group: `distancia media` },
+            { word: `aquel`, group: `lejanía` },
+            { word: `esto`, group: `cercanía` },
+            { word: `esa`, group: `distancia media` },
+            { word: `aquellos`, group: `lejanía` }
+          ],
+          distractors: [
+            { word: `ustedes`, reasonKey: `ustedes` },
+            { word: `suyos`, reasonKey: `suyos` },
+            { word: `jamás`, reasonKey: `jamas` },
+            { word: `cualquiera`, reasonKey: `cualquiera` },
+            { word: `cerca`, reasonKey: `cerca` },
+            { word: `contigo`, reasonKey: `contigo` }
+          ],
+          ghosts: [
+            { speed: 4.15, smartness: 1.0, color: PALETTE.pink, name: `Guardián Léxico`, isBoss: true }
+          ],
+          isBoss: true
+        }
+      ];
+
+      // =========================================================
+      // 4. WEB AUDIO API RETRO SYNTHESIZER & CHIPTUNE LOOP
+      // =========================================================
+      const audio = {
+        ctx: null,
+        soundOn: true,
+        musicOn: false,
+        musicTimer: null,
+        stepIndex: 0,
+        chompToggle: false
+      };
+
+      function ensureAudioCtx() {
+        if (!audio.ctx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audio.ctx = new AudioContextClass();
+          }
+        }
+        if (audio.ctx && audio.ctx.state === `suspended`) {
+          audio.ctx.resume().catch(function () {});
+        }
+        return audio.ctx;
+      }
+
+      function playTone(freq, duration, type, volume, slideTo) {
+        if (!audio.soundOn) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || `square`;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+        }
+        gain.gain.setValueAtTime(volume || 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function playSfx(kind) {
+        if (!audio.soundOn) return;
+        if (kind === `pellet`) {
+          audio.chompToggle = !audio.chompToggle;
+          playTone(audio.chompToggle ? 320 : 260, 0.06, `triangle`, 0.05, audio.chompToggle ? 420 : 340);
+        } else if (kind === `correct`) {
+          playTone(523.25, 0.09, `square`, 0.08);
+          setTimeout(function () { playTone(659.25, 0.09, `square`, 0.08); }, 65);
+          setTimeout(function () { playTone(783.99, 0.16, `square`, 0.09); }, 130);
+        } else if (kind === `wrong`) {
+          playTone(190, 0.14, `sawtooth`, 0.1, 110);
+          setTimeout(function () { playTone(130, 0.22, `sawtooth`, 0.1, 75); }, 110);
+        } else if (kind === `power`) {
+          playTone(440, 0.08, `square`, 0.08, 880);
+          setTimeout(function () { playTone(587.33, 0.08, `square`, 0.08, 1174); }, 80);
+          setTimeout(function () { playTone(880, 0.2, `triangle`, 0.09, 1320); }, 160);
+        } else if (kind === `eatGhost`) {
+          playTone(300, 0.18, `square`, 0.1, 980);
+        } else if (kind === `hit`) {
+          playTone(360, 0.18, `sawtooth`, 0.11, 160);
+          setTimeout(function () { playTone(220, 0.28, `sawtooth`, 0.11, 65); }, 160);
+        } else if (kind === `levelClear`) {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach(function (n, idx) {
+            setTimeout(function () { playTone(n, 0.14, `square`, 0.08); }, idx * 95);
+          });
+        } else if (kind === `bossStart`) {
+          playTone(160, 0.2, `sawtooth`, 0.09, 240);
+          setTimeout(function () { playTone(160, 0.2, `sawtooth`, 0.09, 280); }, 220);
+        } else if (kind === `victory`) {
+          const fanfare = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5];
+          fanfare.forEach(function (n, idx) {
+            setTimeout(function () { playTone(n, idx === fanfare.length - 1 ? 0.35 : 0.12, `square`, 0.09); }, idx * 115);
+          });
+        }
+      }
+
+      const BASS_PATTERN = [130.81, 130.81, 164.81, 196.0, 146.83, 146.83, 174.61, 196.0];
+      const LEAD_PATTERN = [523.25, 0, 659.25, 587.33, 523.25, 783.99, 659.25, 0];
+
+      function startMusicLoop() {
+        stopMusicLoop();
+        if (!audio.musicOn) return;
+        ensureAudioCtx();
+        audio.musicTimer = setInterval(function () {
+          if (!audio.musicOn || game.mode !== `playing`) return;
+          const ctx = ensureAudioCtx();
+          if (!ctx) return;
+          const idx = audio.stepIndex % BASS_PATTERN.length;
+          audio.stepIndex += 1;
+          const now = ctx.currentTime;
+          // Bass pulse
+          const bOsc = ctx.createOscillator();
+          const bGain = ctx.createGain();
+          bOsc.type = `triangle`;
+          bOsc.frequency.setValueAtTime(BASS_PATTERN[idx], now);
+          bGain.gain.setValueAtTime(0.035, now);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          bOsc.connect(bGain);
+          bGain.connect(ctx.destination);
+          bOsc.start(now);
+          bOsc.stop(now + 0.16);
+
+          // Lead arpeggio
+          const leadFreq = LEAD_PATTERN[idx];
+          if (leadFreq > 0) {
+            const lOsc = ctx.createOscillator();
+            const lGain = ctx.createGain();
+            lOsc.type = `square`;
+            lOsc.frequency.setValueAtTime(game.currentLevelIndex === 5 ? leadFreq * 1.122 : leadFreq, now);
+            lGain.gain.setValueAtTime(0.022, now);
+            lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            lOsc.connect(lGain);
+            lGain.connect(ctx.destination);
+            lOsc.start(now);
+            lOsc.stop(now + 0.13);
+          }
+        }, 185);
+      }
+
+      function stopMusicLoop() {
+        if (audio.musicTimer) {
+          clearInterval(audio.musicTimer);
+          audio.musicTimer = null;
+        }
+      }
+
+      // =========================================================
+      // 5. PERSISTED APP STATE
+      // =========================================================
+      const appState = {
+        bestScore: 0,
+        highestLevel: 1,
+        completedAll: false,
+        studentName: ``,
+        studentSection: `Séptimo Año A`,
+        soundOn: true,
+        musicOn: false
+      };
+
+      async function loadAppState() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          try {
+            const saved = await window.notebookAppApi.getAppState();
+            if (saved && typeof saved === `object`) {
+              return saved;
+            }
+          } catch (err) {
+            return null;
+          }
+        }
+        return null;
+      }
+
+      async function saveAppState() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          try {
+            await window.notebookAppApi.setAppState({
+              bestScore: appState.bestScore,
+              highestLevel: appState.highestLevel,
+              completedAll: appState.completedAll,
+              studentName: appState.studentName,
+              studentSection: appState.studentSection,
+              soundOn: appState.soundOn,
+              musicOn: appState.musicOn
+            });
+          } catch (err) {
+            // Safe fallback outside NotebookLM
+          }
+        }
+      }
+
+      // =========================================================
+      // 6. GAME STATE & MAZE ENGINE
+      // =========================================================
+      const DIR_VECTORS = {
+        up: { dx: 0, dy: -1, angle: -Math.PI / 2 },
+        down: { dx: 0, dy: 1, angle: Math.PI / 2 },
+        left: { dx: -1, dy: 0, angle: Math.PI },
+        right: { dx: 1, dy: 0, angle: 0 },
+        none: { dx: 0, dy: 0, angle: 0 }
+      };
+
+      const OPPOSITE_DIR = {
+        up: `down`,
+        down: `up`,
+        left: `right`,
+        right: `left`,
+        none: `none`
+      };
+
+      const game = {
+        currentLevelIndex: 0,
+        score: 0,
+        lives: 3,
+        maxLives: 4,
+        mode: `intro`, // intro | playing | paused | levelClear | gameOver | victory
+        overlayAction: `startLevel`,
+        grid: [],
+        pellets: new Set(),
+        powerOrbs: [],
+        wordItems: [],
+        collectedWords: [],
+        correctHits: 0,
+        wrongHits: 0,
+        playerStart: { x: 6, y: 6 },
+        ghostStart: { x: 6, y: 4 },
+        player: {
+          x: 6,
+          y: 6,
+          dir: `none`,
+          queuedDir: `none`,
+          speed: 4.85,
+          mouthPhase: 0,
+          facingAngle: 0,
+          invulnTimer: 0,
+          stunTimer: 0
+        },
+        ghosts: [],
+        powerTimer: 0,
+        particles: [],
+        floatingTexts: [],
+        lastFrameTime: 0,
+        animId: null
+      };
+
+      function isWalkable(col, row) {
+        if (row < 0 || row >= MAZE_ROWS) return false;
+        // Side warp tunnel on row 4
+        if (row === 4 && (col < 0 || col >= MAZE_COLS)) return true;
+        if (col < 0 || col >= MAZE_COLS) return false;
+        return game.grid[row][col] !== `#`;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function buildLevel(levelIdx) {
+        game.currentLevelIndex = levelIdx;
+        const lvl = LEVELS[levelIdx];
+        const rawMaze = MAZES[lvl.mazeIndex];
+        game.grid = rawMaze.map(function (row) { return row.split(``); });
+        game.pellets = new Set();
+        game.powerOrbs = [];
+        game.wordItems = [];
+        game.collectedWords = [];
+        game.particles = [];
+        game.floatingTexts = [];
+        game.powerTimer = 0;
+
+        const walkableTiles = [];
+        for (let r = 0; r < MAZE_ROWS; r++) {
+          for (let c = 0; c < MAZE_COLS; c++) {
+            const ch = game.grid[r][c];
+            if (ch === `P`) {
+              game.playerStart = { x: c, y: r };
+            } else if (ch === `G`) {
+              game.ghostStart = { x: c, y: r };
+            }
+            if (ch !== `#`) {
+              // Avoid putting word tokens right on warp edge or spawns
+              const distP = Math.abs(c - game.playerStart.x) + Math.abs(r - game.playerStart.y);
+              const distG = Math.abs(c - game.ghostStart.x) + Math.abs(r - game.ghostStart.y);
+              if (ch === `.` && c > 0 && c < MAZE_COLS - 1 && distP > 1 && distG > 1) {
+                walkableTiles.push({ c: c, r: r });
+              }
+            }
+          }
+        }
+
+        // Place 2 power orbs near corners
+        const cornerCandidates = [
+          { c: 1, r: 1 },
+          { c: 11, r: 7 },
+          { c: 11, r: 1 },
+          { c: 1, r: 7 }
+        ].filter(function (pt) { return isWalkable(pt.c, pt.r); });
+
+        if (cornerCandidates.length >= 2) {
+          game.powerOrbs.push({ c: cornerCandidates[0].c, r: cornerCandidates[0].r, active: true });
+          game.powerOrbs.push({ c: cornerCandidates[1].c, r: cornerCandidates[1].r, active: true });
+        }
+
+        // Filter out power orb tiles before placing words
+        const orbSet = new Set(game.powerOrbs.map(function (o) { return `${o.c},${o.r}`; }));
+        const availableForWords = shuffleArray(walkableTiles.filter(function (t) {
+          return !orbSet.has(`${t.c},${t.r}`);
+        }));
+
+        // Select well-spaced positions for target + distractor words
+        const chosenWordTiles = [];
+        for (let i = 0; i < availableForWords.length; i++) {
+          const cand = availableForWords[i];
+          const tooClose = chosenWordTiles.some(function (picked) {
+            return Math.abs(picked.c - cand.c) + Math.abs(picked.r - cand.r) < 2;
+          });
+          if (!tooClose) {
+            chosenWordTiles.push(cand);
+          }
+        }
+        // Fallback if spacing was too strict
+        for (let i = 0; i < availableForWords.length && chosenWordTiles.length < lvl.targets.length + lvl.distractors.length; i++) {
+          const cand = availableForWords[i];
+          const exists = chosenWordTiles.some(function (p) { return p.c === cand.c && p.r === cand.r; });
+          if (!exists) chosenWordTiles.push(cand);
+        }
+
+        const allWordEntries = [];
+        lvl.targets.forEach(function (t) {
+          allWordEntries.push({
+            word: t.word,
+            isTarget: true,
+            group: t.group,
+            reasonKey: ``
+          });
+        });
+        lvl.distractors.forEach(function (d) {
+          allWordEntries.push({
+            word: d.word,
+            isTarget: false,
+            group: ``,
+            reasonKey: d.reasonKey
+          });
+        });
+
+        const shuffledWords = shuffleArray(allWordEntries);
+        shuffledWords.forEach(function (entry, idx) {
+          const tile = chosenWordTiles[idx];
+          if (!tile) return;
+          game.wordItems.push({
+            c: tile.c,
+            r: tile.r,
+            word: entry.word,
+            isTarget: entry.isTarget,
+            group: entry.group,
+            reasonKey: entry.reasonKey,
+            collected: false,
+            pulseOffset: idx * 0.7
+          });
+        });
+
+        const wordSet = new Set(game.wordItems.map(function (w) { return `${w.c},${w.r}`; }));
+        for (let r = 0; r < MAZE_ROWS; r++) {
+          for (let c = 0; c < MAZE_COLS; c++) {
+            const key = `${c},${r}`;
+            if (game.grid[r][c] === `.` && !orbSet.has(key) && !wordSet.has(key)) {
+              game.pellets.add(key);
+            }
+          }
+        }
+
+        resetActorsPositions();
+        updateAllUi();
+      }
+
+      function resetActorsPositions() {
+        game.player.x = game.playerStart.x;
+        game.player.y = game.playerStart.y;
+        game.player.dir = `none`;
+        game.player.queuedDir = `none`;
+        game.player.facingAngle = 0;
+        game.player.invulnTimer = 1.2;
+        game.player.stunTimer = 0;
+
+        const lvl = LEVELS[game.currentLevelIndex];
+        const offsets = [
+          { dx: 0, dy: 0, dir: `left` },
+          { dx: -1, dy: 0, dir: `left` },
+          { dx: 1, dy: 0, dir: `right` },
+          { dx: 0, dy: -1, dir: `up` }
+        ];
+        game.ghosts = lvl.ghosts.map(function (gCfg, idx) {
+          const off = offsets[idx % offsets.length];
+          let gx = game.ghostStart.x + off.dx;
+          let gy = game.ghostStart.y + off.dy;
+          if (!isWalkable(gx, gy)) {
+            gx = game.ghostStart.x;
+            gy = game.ghostStart.y;
+          }
+          return {
+            x: gx,
+            y: gy,
+            spawnX: gx,
+            spawnY: gy,
+            dir: off.dir,
+            speed: gCfg.speed,
+            smartness: gCfg.smartness,
+            color: gCfg.color,
+            name: gCfg.name,
+            isBoss: Boolean(gCfg.isBoss),
+            respawnTimer: 0,
+            lastDecisionTile: ``
+          };
+        });
+      }
+
+      // =========================================================
+      // 7. PATHFINDING (BFS FOR BOSS & SMART BIAS)
+      // =========================================================
+      function bfsNextDirection(startCol, startRow, targetCol, targetRow, avoidDir) {
+        const dirs = [`up`, `left`, `down`, `right`];
+        const visited = new Set([`${startCol},${startRow}`]);
+        const queue = [];
+
+        for (let i = 0; i < dirs.length; i++) {
+          const d = dirs[i];
+          if (d === avoidDir) continue;
+          const v = DIR_VECTORS[d];
+          let nc = startCol + v.dx;
+          const nr = startRow + v.dy;
+          if (nr === 4 && nc < 0) nc = MAZE_COLS - 1;
+          if (nr === 4 && nc >= MAZE_COLS) nc = 0;
+          if (!isWalkable(nc, nr)) continue;
+          if (nc === targetCol && nr === targetRow) return d;
+          visited.add(`${nc},${nr}`);
+          queue.push({ c: nc, r: nr, firstDir: d });
+        }
+
+        while (queue.length > 0) {
+          const curr = queue.shift();
+          for (let i = 0; i < dirs.length; i++) {
+            const d = dirs[i];
+            const v = DIR_VECTORS[d];
+            let nc = curr.c + v.dx;
+            const nr = curr.r + v.dy;
+            if (nr === 4 && nc < 0) nc = MAZE_COLS - 1;
+            if (nr === 4 && nc >= MAZE_COLS) nc = 0;
+            if (!isWalkable(nc, nr)) continue;
+            const key = `${nc},${nr}`;
+            if (visited.has(key)) continue;
+            if (nc === targetCol && nr === targetRow) {
+              return curr.firstDir;
+            }
+            visited.add(key);
+            queue.push({ c: nc, r: nr, firstDir: curr.firstDir });
+          }
+        }
+        return null;
+      }
+
+      function pickGhostDirection(ghost) {
+        const col = Math.round(ghost.x);
+        const row = Math.round(ghost.y);
+        const dirs = [`up`, `left`, `down`, `right`];
+        const reverse = OPPOSITE_DIR[ghost.dir];
+
+        const validDirs = dirs.filter(function (d) {
+          const v = DIR_VECTORS[d];
+          return isWalkable(col + v.dx, row + v.dy);
+        });
+
+        if (validDirs.length === 0) return `none`;
+        if (validDirs.length === 1) return validDirs[0];
+
+        const nonReverse = validDirs.filter(function (d) { return d !== reverse; });
+        const candidates = nonReverse.length > 0 ? nonReverse : validDirs;
+
+        const playerCol = Math.max(0, Math.min(MAZE_COLS - 1, Math.round(game.player.x)));
+        const playerRow = Math.max(0, Math.min(MAZE_ROWS - 1, Math.round(game.player.y)));
+
+        // Frightened mode: maximize distance from player
+        if (game.powerTimer > 0) {
+          let bestDir = candidates[0];
+          let bestDist = -1;
+          candidates.forEach(function (d) {
+            const v = DIR_VECTORS[d];
+            const dist = Math.abs((col + v.dx) - playerCol) + Math.abs((row + v.dy) - playerRow);
+            if (dist > bestDist) {
+              bestDist = dist;
+              bestDir = d;
+            }
+          });
+          return bestDir;
+        }
+
+        // Boss uses BFS active pursuit
+        if (ghost.isBoss) {
+          // Predict 1 tile ahead of player if far away
+          const distToPlayer = Math.abs(col - playerCol) + Math.abs(row - playerRow);
+          let goalCol = playerCol;
+          let goalRow = playerRow;
+          if (distToPlayer > 3 && game.player.dir !== `none`) {
+            const pv = DIR_VECTORS[game.player.dir];
+            if (isWalkable(playerCol + pv.dx, playerRow + pv.dy)) {
+              goalCol = Math.max(0, Math.min(MAZE_COLS - 1, playerCol + pv.dx));
+              goalRow = Math.max(0, Math.min(MAZE_ROWS - 1, playerRow + pv.dy));
+            }
+          }
+          const bfsDir = bfsNextDirection(col, row, goalCol, goalRow, reverse);
+          if (bfsDir && candidates.indexOf(bfsDir) !== -1) {
+            return bfsDir;
+          }
+        }
+
+        // Standard ghosts: clumsy semi-random with mild bias
+        if (Math.random() < ghost.smartness) {
+          let bestDir = candidates[0];
+          let minDist = 9999;
+          candidates.forEach(function (d) {
+            const v = DIR_VECTORS[d];
+            const dist = Math.abs((col + v.dx) - playerCol) + Math.abs((row + v.dy) - playerRow);
+            if (dist < minDist) {
+              minDist = dist;
+              bestDir = d;
+            }
+          });
+          return bestDir;
+        }
+
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      // =========================================================
+      // 8. UPDATE LOOP (PHYSICS, COLLISIONS, ITEMS)
+      // =========================================================
+      function spawnBurst(xTile, yTile, color, count) {
+        const cx = (xTile + 0.5) * TILE;
+        const cy = (yTile + 0.5) * TILE;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 70 + Math.random() * 140;
+          game.particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0.45 + Math.random() * 0.2,
+            maxLife: 0.65,
+            color: color,
+            size: 3 + Math.random() * 3
+          });
+        }
+      }
+
+      function spawnFloatingText(xTile, yTile, text, color) {
+        game.floatingTexts.push({
+          x: (xTile + 0.5) * TILE,
+          y: (yTile + 0.3) * TILE,
+          text: text,
+          color: color,
+          life: 0.9,
+          maxLife: 0.9
+        });
+      }
+
+      function updatePlayer(dt) {
+        const p = game.player;
+        if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+        if (p.stunTimer > 0) {
+          p.stunTimer = Math.max(0, p.stunTimer - dt);
+          return;
+        }
+
+        p.mouthPhase += dt * 11;
+
+        // Instant reverse
+        if (p.queuedDir !== `none` && p.queuedDir === OPPOSITE_DIR[p.dir]) {
+          p.dir = p.queuedDir;
+          p.facingAngle = DIR_VECTORS[p.dir].angle;
+        }
+
+        const cx = Math.round(p.x);
+        const cy = Math.round(p.y);
+        const distFromCenter = Math.hypot(p.x - cx, p.y - cy);
+
+        // Try turning into queued direction near tile center
+        if (p.queuedDir !== `none` && p.queuedDir !== p.dir) {
+          const qv = DIR_VECTORS[p.queuedDir];
+          if (distFromCenter < 0.24 && isWalkable(cx + qv.dx, cy + qv.dy)) {
+            p.x = cx;
+            p.y = cy;
+            p.dir = p.queuedDir;
+            p.facingAngle = qv.angle;
+          }
+        }
+
+        if (p.dir === `none`) return;
+
+        const v = DIR_VECTORS[p.dir];
+        const step = p.speed * dt;
+        const nextX = p.x + v.dx * step;
+        const nextY = p.y + v.dy * step;
+
+        // Check wall ahead from tile center
+        const aheadCol = Math.round(p.x + v.dx * 0.51);
+        const aheadRow = Math.round(p.y + v.dy * 0.51);
+
+        if (!isWalkable(aheadCol, aheadRow)) {
+          // Clamp cleanly at current tile center
+          if ((v.dx > 0 && nextX > cx) || (v.dx < 0 && nextX < cx)) {
+            p.x = cx;
+          } else {
+            p.x = nextX;
+          }
+          if ((v.dy > 0 && nextY > cy) || (v.dy < 0 && nextY < cy)) {
+            p.y = cy;
+          } else {
+            p.y = nextY;
+          }
+        } else {
+          p.x = nextX;
+          p.y = nextY;
+        }
+
+        // Side warp tunnel
+        if (p.x < -0.5) p.x = MAZE_COLS - 0.5;
+        if (p.x > MAZE_COLS - 0.5) p.x = -0.5;
+
+        // Check tile pickups
+        const tileC = Math.max(0, Math.min(MAZE_COLS - 1, Math.round(p.x)));
+        const tileR = Math.max(0, Math.min(MAZE_ROWS - 1, Math.round(p.y)));
+        const centerSnap = Math.hypot(p.x - tileC, p.y - tileR) < 0.42;
+
+        if (!centerSnap) return;
+
+        // Small pellet
+        const pelletKey = `${tileC},${tileR}`;
+        if (game.pellets.has(pelletKey)) {
+          game.pellets.delete(pelletKey);
+          addScore(10);
+          playSfx(`pellet`);
+        }
+
+        // Power orb
+        for (let i = 0; i < game.powerOrbs.length; i++) {
+          const orb = game.powerOrbs[i];
+          if (orb.active && orb.c === tileC && orb.r === tileR) {
+            orb.active = false;
+            game.powerTimer = LEVELS[game.currentLevelIndex].isBoss ? 4.5 : 5.5;
+            addScore(50);
+            playSfx(`power`);
+            spawnBurst(orb.c, orb.r, PALETTE.cyan, 14);
+            spawnFloatingText(orb.c, orb.r, `¡ESCUDO!`, PALETTE.cyan);
+            setFeedback(`¡Orbe de Escudo activado! Los fantasmas son vulnerables por unos segundos.`, `is-warn`);
+          }
+        }
+
+        // Word coins (Pronouns vs Distractors)
+        for (let i = 0; i < game.wordItems.length; i++) {
+          const item = game.wordItems[i];
+          if (!item.collected && item.c === tileC && item.r === tileR) {
+            item.collected = true;
+            if (item.isTarget) {
+              game.correctHits += 1;
+              game.collectedWords.push(item.word);
+              addScore(100);
+              playSfx(`correct`);
+              spawnBurst(item.c, item.r, PALETTE.cyan, 16);
+              spawnFloatingText(item.c, item.r, `+100 ✓`, PALETTE.cyan);
+              setFeedback(`¡Correcto! «${item.word}» es pronombre demostrativo (${item.group}).`, `is-ok`);
+              renderCollectedStrip();
+              updateHud();
+
+              // Check level clear
+              const lvl = LEVELS[game.currentLevelIndex];
+              if (game.collectedWords.length >= lvl.targets.length) {
+                completeCurrentLevel();
+              }
+            } else {
+              game.wrongHits += 1;
+              addScore(-50);
+              p.stunTimer = 0.35;
+              playSfx(`wrong`);
+              spawnBurst(item.c, item.r, PALETTE.error, 14);
+              spawnFloatingText(item.c, item.r, `-50 ✕`, PALETTE.error);
+              const reason = DISTRACTOR_REASONS[item.reasonKey] || `«${item.word}» es un distractor`;
+              setFeedback(`¡Distractor! ${reason}. Evita esa palabra.`, `is-err`);
+              updateHud();
+            }
+          }
+        }
+      }
+
+      function updateGhosts(dt) {
+        if (game.powerTimer > 0) {
+          game.powerTimer = Math.max(0, game.powerTimer - dt);
+        }
+
+        for (let i = 0; i < game.ghosts.length; i++) {
+          const g = game.ghosts[i];
+          if (g.respawnTimer > 0) {
+            g.respawnTimer = Math.max(0, g.respawnTimer - dt);
+            continue;
+          }
+
+          const speedFactor = game.powerTimer > 0 ? 0.54 : 1.0;
+          const speed = g.speed * speedFactor;
+
+          const cx = Math.round(g.x);
+          const cy = Math.round(g.y);
+          const tileTag = `${cx},${cy}`;
+          const distCenter = Math.hypot(g.x - cx, g.y - cy);
+
+          if (distCenter < 0.14 && g.lastDecisionTile !== tileTag) {
+            g.x = cx;
+            g.y = cy;
+            g.lastDecisionTile = tileTag;
+            g.dir = pickGhostDirection(g);
+          } else if (distCenter > 0.25) {
+            g.lastDecisionTile = ``;
+          }
+
+          const v = DIR_VECTORS[g.dir] || DIR_VECTORS.none;
+          const nextX = g.x + v.dx * speed * dt;
+          const nextY = g.y + v.dy * speed * dt;
+
+          const aheadC = Math.round(g.x + v.dx * 0.51);
+          const aheadR = Math.round(g.y + v.dy * 0.51);
+
+          if (!isWalkable(aheadC, aheadR)) {
+            g.x = cx;
+            g.y = cy;
+            g.lastDecisionTile = ``;
+            g.dir = pickGhostDirection(g);
+          } else {
+            g.x = nextX;
+            g.y = nextY;
+          }
+
+          if (g.x < -0.5) g.x = MAZE_COLS - 0.5;
+          if (g.x > MAZE_COLS - 0.5) g.x = -0.5;
+
+          // Collision with player
+          const distToPlayer = Math.hypot(g.x - game.player.x, g.y - game.player.y);
+          if (distToPlayer < 0.62) {
+            if (game.powerTimer > 0) {
+              // Eat ghost!
+              const bonus = g.isBoss ? 500 : 200;
+              addScore(bonus);
+              playSfx(`eatGhost`);
+              spawnBurst(g.x, g.y, PALETTE.cyan, 18);
+              spawnFloatingText(g.x, g.y, `+${bonus}`, PALETTE.yellow);
+              g.x = g.spawnX;
+              g.y = g.spawnY;
+              g.respawnTimer = g.isBoss ? 3.2 : 2.5;
+              g.lastDecisionTile = ``;
+              setFeedback(
+                g.isBoss
+                  ? `¡Golpe crítico al Guardián Léxico! +500 puntos.`
+                  : `¡Fantasma neutralizado! +200 puntos.`,
+                `is-ok`
+              );
+            } else if (game.player.invulnTimer <= 0) {
+              handlePlayerHit(g);
+              break;
+            }
+          }
+        }
+      }
+
+      function handlePlayerHit(ghost) {
+        game.lives -= 1;
+        playSfx(`hit`);
+        spawnBurst(game.player.x, game.player.y, PALETTE.pink, 20);
+        updateHud();
+
+        if (game.lives <= 0) {
+          game.mode = `gameOver`;
+          stopMusicLoop();
+          showOverlay(
+            `¡Atrapado por ${ghost.name}!`,
+            `Te quedaste sin vidas en el ${LEVELS[game.currentLevelIndex].code}. Puedes reintentar este nivel sin perder tu progreso.`,
+            `Game Over`,
+            false,
+            [],
+            `Reintentar Nivel`,
+            `Reiniciar desde Nivel 1`,
+            `retryLevel`,
+            `restartAll`
+          );
+          setFeedback(`Sin vidas restantes. ¡Inténtalo de nuevo!`, `is-err`);
+        } else {
+          resetActorsPositions();
+          setFeedback(`¡Te atrapó ${ghost.name}! Te quedan ${game.lives} ${game.lives === 1 ? `vida` : `vidas`}.`, `is-err`);
+        }
+      }
+
+      function addScore(delta) {
+        game.score = Math.max(0, game.score + delta);
+        if (game.score > appState.bestScore) {
+          appState.bestScore = game.score;
+        }
+        updateHud();
+      }
+
+      function completeCurrentLevel() {
+        const lvl = LEVELS[game.currentLevelIndex];
+        addScore(300 + game.lives * 50);
+
+        if (game.currentLevelIndex >= LEVELS.length - 1) {
+          // BEAT LEVEL 6 BOSS!
+          game.mode = `victory`;
+          stopMusicLoop();
+          playSfx(`victory`);
+          appState.completedAll = true;
+          appState.highestLevel = 6;
+          saveAppState();
+          updateSidebar();
+
+          showOverlay(
+            `¡VICTORIA ÉPICA!`,
+            `¡Derrotaste al Guardián Léxico y dominaste los 6 niveles de los Pronombres Demostrativos!`,
+            `Misión Cumplida`,
+            true,
+            [],
+            `Ir a mi Diploma Gamer`,
+            `Volver a Jugar`,
+            `goVictory`,
+            `restartAll`
+          );
+          revealVictorySection();
+          return;
+        }
+
+        // Advance to next level
+        game.mode = `levelClear`;
+        playSfx(`levelClear`);
+
+        // Reward +1 life after Level 3 and Level 5 (up to maxLives)
+        let bonusLifeMsg = ``;
+        if ((lvl.id === 3 || lvl.id === 5) && game.lives < game.maxLives) {
+          game.lives += 1;
+          bonusLifeMsg = ` ¡Ganaste +1 vida extra!`;
+        }
+
+        const nextIdx = game.currentLevelIndex + 1;
+        if (nextIdx + 1 > appState.highestLevel) {
+          appState.highestLevel = nextIdx + 1;
+        }
+        saveAppState();
+        updateHud();
+        updateSidebar();
+
+        const nextLvl = LEVELS[nextIdx];
+        showOverlay(
+          `¡${lvl.code} Superado!`,
+          `Excelente trabajo.${bonusLifeMsg} Prepárate para el ${nextLvl.code}: ${nextLvl.title}.`,
+          nextLvl.isBoss ? `Alerta Boss Final` : `Nivel Completado`,
+          nextLvl.isBoss,
+          [],
+          nextLvl.isBoss ? `Enfrentar al Boss` : `Siguiente Nivel`,
+          ``,
+          `nextLevel`,
+          ``
+        );
+      }
+
+      function updateParticles(dt) {
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const pt = game.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) game.particles.splice(i, 1);
+        }
+        for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = game.floatingTexts[i];
+          ft.y -= 34 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) game.floatingTexts.splice(i, 1);
+        }
+      }
+
+      // =========================================================
+      // 9. CANVAS RENDERER
+      // =========================================================
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function renderGame(nowMs) {
+        const canvas = document.getElementById(`game-canvas`);
+        if (!canvas) return;
+        const ctx = canvas.getContext(`2d`);
+        if (!ctx) return;
+
+        const lvl = LEVELS[game.currentLevelIndex];
+        const t = nowMs / 1000;
+
+        // Background
+        ctx.fillStyle = PALETTE.bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Subtle HUD grid lines
+        ctx.strokeStyle = PALETTE.outlineVariant;
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.25;
+        for (let c = 1; c < MAZE_COLS; c++) {
+          ctx.beginPath();
+          ctx.moveTo(c * TILE, 0);
+          ctx.lineTo(c * TILE, canvas.height);
+          ctx.stroke();
+        }
+        for (let r = 1; r < MAZE_ROWS; r++) {
+          ctx.beginPath();
+          ctx.moveTo(0, r * TILE);
+          ctx.lineTo(canvas.width, r * TILE);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Draw Maze Walls
+        for (let r = 0; r < MAZE_ROWS; r++) {
+          for (let c = 0; c < MAZE_COLS; c++) {
+            if (game.grid[r][c] === `#`) {
+              const x = c * TILE + 4;
+              const y = r * TILE + 4;
+              const s = TILE - 8;
+              ctx.fillStyle = PALETTE.surface;
+              drawRoundedRect(ctx, x, y, s, s, 6);
+              ctx.fill();
+
+              ctx.strokeStyle = lvl.wallColor;
+              ctx.lineWidth = 2;
+              ctx.globalAlpha = 0.72;
+              drawRoundedRect(ctx, x + 2, y + 2, s - 4, s - 4, 4);
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+          }
+        }
+
+        // Draw Tunnel Indicators on Row 4
+        ctx.fillStyle = PALETTE.cyan;
+        ctx.globalAlpha = 0.35;
+        ctx.fillRect(2, 4 * TILE + 18, 6, TILE - 36);
+        ctx.fillRect(canvas.width - 8, 4 * TILE + 18, 6, TILE - 36);
+        ctx.globalAlpha = 1;
+
+        // Draw Pellets
+        ctx.fillStyle = PALETTE.textMuted;
+        game.pellets.forEach(function (key) {
+          const parts = key.split(`,`);
+          const c = Number(parts[0]);
+          const r = Number(parts[1]);
+          ctx.beginPath();
+          ctx.arc((c + 0.5) * TILE, (r + 0.5) * TILE, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Draw Power Orbs
+        for (let i = 0; i < game.powerOrbs.length; i++) {
+          const orb = game.powerOrbs[i];
+          if (!orb.active) continue;
+          const ox = (orb.c + 0.5) * TILE;
+          const oy = (orb.r + 0.5) * TILE;
+          const radius = 12 + Math.sin(t * 5 + i) * 2;
+          ctx.save();
+          ctx.shadowColor = PALETTE.cyan;
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = PALETTE.cyan;
+          ctx.beginPath();
+          ctx.arc(ox, oy, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = PALETTE.bg;
+          ctx.font = `700 13px "Space Mono", monospace`;
+          ctx.textAlign = `center`;
+          ctx.textBaseline = `middle`;
+          ctx.fillText(`⚡`, ox, oy + 1);
+          ctx.restore();
+        }
+
+        // Draw Word Items (Identical style so student must read the word!)
+        ctx.textAlign = `center`;
+        ctx.textBaseline = `middle`;
+        for (let i = 0; i < game.wordItems.length; i++) {
+          const item = game.wordItems[i];
+          if (item.collected) continue;
+          const cx = (item.c + 0.5) * TILE;
+          const cy = (item.r + 0.5) * TILE;
+          const bob = Math.sin(t * 3 + item.pulseOffset) * 2;
+
+          // Coin glow dot above
+          ctx.save();
+          ctx.fillStyle = PALETTE.yellow;
+          ctx.shadowColor = PALETTE.yellow;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(cx, cy - 16 + bob, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Word badge
+          ctx.font = `700 15px "Space Mono", monospace`;
+          const textWidth = ctx.measureText(item.word).width;
+          const boxW = Math.max(52, textWidth + 14);
+          const boxH = 26;
+          const bx = Math.max(6, Math.min(canvas.width - boxW - 6, cx - boxW / 2));
+          const by = cy + 3 + bob;
+
+          ctx.fillStyle = PALETTE.bg;
+          drawRoundedRect(ctx, bx, by, boxW, boxH, 4);
+          ctx.fill();
+
+          ctx.strokeStyle = PALETTE.yellow;
+          ctx.lineWidth = 1.5;
+          drawRoundedRect(ctx, bx, by, boxW, boxH, 4);
+          ctx.stroke();
+
+          ctx.fillStyle = PALETTE.text;
+          ctx.fillText(item.word, bx + boxW / 2, by + boxH / 2 + 1);
+        }
+
+        // Draw Player (Pac-Man Arcade Character)
+        const p = game.player;
+        const px = (p.x + 0.5) * TILE;
+        const py = (p.y + 0.5) * TILE;
+        const blinkSkip = p.invulnTimer > 0 && Math.floor(t * 14) % 2 === 0;
+        if (!blinkSkip) {
+          const mouthOpen = p.dir === `none` ? 0.22 : (0.12 + Math.abs(Math.sin(p.mouthPhase)) * 0.42);
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(p.facingAngle);
+          ctx.shadowColor = game.powerTimer > 0 ? PALETTE.cyan : PALETTE.yellow;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = game.powerTimer > 0 ? PALETTE.cyan : PALETTE.yellow;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, 22, mouthOpen, Math.PI * 2 - mouthOpen);
+          ctx.closePath();
+          ctx.fill();
+
+          // Eye
+          ctx.fillStyle = PALETTE.bg;
+          ctx.beginPath();
+          ctx.arc(4, -10, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Draw Ghosts & Boss
+        for (let i = 0; i < game.ghosts.length; i++) {
+          const g = game.ghosts[i];
+          if (g.respawnTimer > 0) continue;
+          const gx = (g.x + 0.5) * TILE;
+          const gy = (g.y + 0.5) * TILE;
+          const radius = g.isBoss ? 25 : 20;
+          const bodyColor = game.powerTimer > 0
+            ? (game.powerTimer < 1.5 && Math.floor(t * 10) % 2 === 0 ? PALETTE.text : PALETTE.cyan)
+            : g.color;
+
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.shadowColor = bodyColor;
+          ctx.shadowBlur = g.isBoss ? 18 : 10;
+          ctx.fillStyle = bodyColor;
+
+          // Classic ghost silhouette
+          ctx.beginPath();
+          ctx.arc(0, -3, radius, Math.PI, 0, false);
+          ctx.lineTo(radius, radius - 2);
+          const waves = 3;
+          const waveW = (radius * 2) / waves;
+          for (let w = waves - 1; w >= 0; w--) {
+            const wx = -radius + w * waveW;
+            ctx.lineTo(wx + waveW * 0.5, radius - 9);
+            ctx.lineTo(wx, radius - 2);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Boss Crown
+          if (g.isBoss && game.powerTimer <= 0) {
+            ctx.fillStyle = PALETTE.yellow;
+            ctx.beginPath();
+            ctx.moveTo(-14, -radius + 2);
+            ctx.lineTo(-10, -radius - 11);
+            ctx.lineTo(-3, -radius - 3);
+            ctx.lineTo(0, -radius - 13);
+            ctx.lineTo(3, -radius - 3);
+            ctx.lineTo(10, -radius - 11);
+            ctx.lineTo(14, -radius + 2);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Eyes
+          ctx.shadowBlur = 0;
+          const dv = DIR_VECTORS[g.dir] || DIR_VECTORS.none;
+          const eyeOffX = dv.dx * 3;
+          const eyeOffY = dv.dy * 3;
+
+          ctx.fillStyle = PALETTE.text;
+          ctx.beginPath();
+          ctx.arc(-7, -5, 5.5, 0, Math.PI * 2);
+          ctx.arc(7, -5, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = game.powerTimer > 0 ? PALETTE.pink : PALETTE.bg;
+          ctx.beginPath();
+          ctx.arc(-7 + eyeOffX, -5 + eyeOffY, 2.8, 0, Math.PI * 2);
+          ctx.arc(7 + eyeOffX, -5 + eyeOffY, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (g.isBoss) {
+            ctx.font = `700 11px "Space Mono", monospace`;
+            ctx.fillStyle = PALETTE.yellow;
+            ctx.textAlign = `center`;
+            ctx.fillText(`BOSS`, 0, radius + 11);
+          }
+          ctx.restore();
+        }
+
+        // Particles
+        for (let i = 0; i < game.particles.length; i++) {
+          const pt = game.particles[i];
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating Score Texts
+        ctx.font = `700 16px "Space Mono", monospace`;
+        ctx.textAlign = `center`;
+        for (let i = 0; i < game.floatingTexts.length; i++) {
+          const ft = game.floatingTexts[i];
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function mainLoop(nowMs) {
+        if (!game.lastFrameTime) game.lastFrameTime = nowMs;
+        const dt = Math.min(0.05, (nowMs - game.lastFrameTime) / 1000);
+        game.lastFrameTime = nowMs;
+
+        if (game.mode === `playing`) {
+          updatePlayer(dt);
+          updateGhosts(dt);
+          updateParticles(dt);
+        }
+
+        renderGame(nowMs);
+        game.animId = requestAnimationFrame(mainLoop);
+      }
+
+      // =========================================================
+      // 10. UI & HUD UPDATES
+      // =========================================================
+      function updateHud() {
+        const lvl = LEVELS[game.currentLevelIndex];
+        const elLevel = document.getElementById(`hud-level`);
+        const elScore = document.getElementById(`hud-score`);
+        const elProgress = document.getElementById(`hud-progress`);
+        const elLives = document.getElementById(`hud-lives`);
+        const elHigh = document.getElementById(`high-score-label`);
+        const elInstr = document.getElementById(`mission-instruction`);
+        const elBadge = document.getElementById(`mission-badge`);
+
+        if (elLevel) elLevel.textContent = `${lvl.id} / 6`;
+        if (elScore) elScore.textContent = String(game.score).padStart(4, `0`);
+        if (elProgress) elProgress.textContent = `${game.collectedWords.length} / ${lvl.targets.length}`;
+        if (elHigh) elHigh.textContent = `Récord: ${String(appState.bestScore).padStart(4, `0`)}`;
+        if (elInstr) elInstr.innerHTML = lvl.instruction;
+        if (elBadge) {
+          elBadge.textContent = lvl.badge;
+          elBadge.className = lvl.isBoss ? `mission-tag is-boss` : `mission-tag`;
+        }
+
+        if (elLives) {
+          let html = ``;
+          for (let i = 0; i < game.lives; i++) {
+            html += `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 L21 7 A10 10 0 1 0 21 17 Z" fill="var(--tertiary)"/></svg>`;
+          }
+          if (game.lives === 0) {
+            html = `<span class="level-code">0</span>`;
+          }
+          elLives.innerHTML = html;
+        }
+      }
+
+      function renderCollectedStrip() {
+        const strip = document.getElementById(`collected-strip`);
+        if (!strip) return;
+        const lvl = LEVELS[game.currentLevelIndex];
+        const remaining = game.collectedWords.slice();
+        let html = `<span class="stat-label" style="margin:0 var(--space-xs) 0 0;">Recolectados:</span>`;
+
+        lvl.targets.forEach(function (t) {
+          const foundIdx = remaining.indexOf(t.word);
+          const isFound = foundIdx !== -1;
+          if (isFound) remaining.splice(foundIdx, 1);
+          html += `<span class="collected-chip ${isFound ? `is-found` : ``}">${isFound ? t.word : `• • •`}</span>`;
+        });
+        strip.innerHTML = html;
+      }
+
+      function updateSidebar() {
+        const list = document.getElementById(`level-list`);
+        if (list) {
+          let html = ``;
+          LEVELS.forEach(function (lvl, idx) {
+            const isActive = idx === game.currentLevelIndex && game.mode !== `victory`;
+            const isDone = (idx + 1 < appState.highestLevel) || appState.completedAll;
+            let statusText = `Pendiente`;
+            if (isDone) statusText = `Completado`;
+            else if (isActive) statusText = `En curso`;
+
+            html += `<li class="level-item ${isActive ? `is-active` : ``} ${isDone ? `is-done` : ``}">
+              <div>
+                <div class="level-code">${lvl.code}</div>
+                <div>${lvl.title}</div>
+              </div>
+              <span class="level-code">${statusText}</span>
+            </li>`;
+          });
+          list.innerHTML = html;
+        }
+
+        // Highlight active grammar row
+        const lvl = LEVELS[game.currentLevelIndex];
+        [`cercania`, `media`, `lejania`].forEach(function (key) {
+          const row = document.getElementById(`guide-${key}`);
+          if (!row) return;
+          const active = lvl.guideKey === key || lvl.guideKey === `all`;
+          row.classList.toggle(`is-active-group`, active);
+        });
+
+        // Diploma button
+        const btnDip = document.getElementById(`btn-open-diploma`);
+        const dipText = document.getElementById(`diploma-status-text`);
+        if (btnDip) {
+          if (appState.completedAll) {
+            btnDip.disabled = false;
+            btnDip.textContent = `Ver / Descargar Diploma`;
+            if (dipText) dipText.textContent = `¡Diploma desbloqueado! Personaliza tu certificado oficial de Séptimo Año A.`;
+          } else {
+            btnDip.disabled = true;
+            btnDip.textContent = `Diploma Bloqueado`;
+          }
+        }
+      }
+
+      function updateAllUi() {
+        updateHud();
+        renderCollectedStrip();
+        updateSidebar();
+      }
+
+      function setFeedback(message, stateClass) {
+        const bar = document.getElementById(`feedback-bar`);
+        const txt = document.getElementById(`feedback-text`);
+        if (txt) txt.textContent = message;
+        if (bar) {
+          bar.className = `feedback-bar ${stateClass || ``}`;
+        }
+      }
+
+      function showOverlay(title, desc, badge, isBoss, words, primaryLabel, secondaryLabel, primaryAct, secondaryAct) {
+        const overlay = document.getElementById(`stage-overlay`);
+        const elTitle = document.getElementById(`overlay-title`);
+        const elDesc = document.getElementById(`overlay-desc`);
+        const elBadge = document.getElementById(`overlay-badge`);
+        const elWords = document.getElementById(`overlay-words`);
+        const btnP = document.getElementById(`btn-overlay-primary`);
+        const btnS = document.getElementById(`btn-overlay-secondary`);
+
+        if (elTitle) elTitle.textContent = title;
+        if (elDesc) elDesc.textContent = desc;
+        if (elBadge) {
+          elBadge.textContent = badge;
+          elBadge.className = isBoss ? `overlay-badge is-boss` : `overlay-badge`;
+        }
+        if (elWords) {
+          elWords.innerHTML = (words || []).map(function (w) {
+            return `<span class="word-chip">${w}</span>`;
+          }).join(``);
+        }
+        if (btnP) {
+          btnP.textContent = primaryLabel || `Continuar`;
+          game.overlayAction = primaryAct || `startLevel`;
+        }
+        if (btnS) {
+          if (secondaryLabel) {
+            btnS.hidden = false;
+            btnS.textContent = secondaryLabel;
+            btnS.dataset.action = secondaryAct || `restartAll`;
+          } else {
+            btnS.hidden = true;
+          }
+        }
+        if (overlay) overlay.hidden = false;
+      }
+
+      function hideOverlay() {
+        const overlay = document.getElementById(`stage-overlay`);
+        if (overlay) overlay.hidden = true;
+      }
+
+      function prepareLevelIntro(levelIdx) {
+        buildLevel(levelIdx);
+        game.mode = `intro`;
+        const lvl = LEVELS[levelIdx];
+        const previewWords = lvl.targets.map(function (t) { return t.word; });
+        showOverlay(
+          lvl.title,
+          lvl.introDesc,
+          lvl.isBoss ? `ALERTA BOSS FINAL` : `${lvl.code} de 6`,
+          lvl.isBoss,
+          previewWords,
+          lvl.isBoss ? `¡Comenzar Batalla Final!` : `Iniciar ${lvl.code}`,
+          ``,
+          `startLevel`,
+          ``
+        );
+      }
+
+      function revealVictorySection() {
+        const sec = document.getElementById(`victory-section`);
+        if (!sec) return;
+        sec.hidden = false;
+        const totalTries = game.correctHits + game.wrongHits;
+        const acc = totalTries > 0 ? Math.round((game.correctHits / totalTries) * 100) : 100;
+        const summary = document.getElementById(`victory-summary-stats`);
+        if (summary) {
+          summary.textContent = `Puntuación final: ${game.score} pts · Precisión gramatical: ${acc}% · Vidas restantes: ${game.lives}.`;
+        }
+        const badge = document.getElementById(`cert-score-badge`);
+        if (badge) {
+          badge.textContent = `Puntaje: ${String(game.score).padStart(4, `0`)}`;
+        }
+        if (appState.studentName) {
+          const inp = document.getElementById(`student-name`);
+          if (inp && !inp.value) inp.value = appState.studentName;
+          applyCertificateFields(appState.studentName, appState.studentSection || `Séptimo Año A`);
+        }
+      }
+
+      function applyCertificateFields(name, section) {
+        const elName = document.getElementById(`cert-display-name`);
+        const elCourse = document.getElementById(`cert-display-course`);
+        if (elName) elName.textContent = name;
+        if (elCourse) elCourse.textContent = `Estudiante de ${section}`;
+      }
+
+      // =========================================================
+      // 11. PUBLIC HOISTED HANDLERS (CALLED FROM HTML)
+      // =========================================================
+      window.handleOverlayPrimary = function () {
+        ensureAudioCtx();
+        const act = game.overlayAction;
+        if (act === `startLevel`) {
+          hideOverlay();
+          game.mode = `playing`;
+          if (LEVELS[game.currentLevelIndex].isBoss) playSfx(`bossStart`);
+          if (audio.musicOn) startMusicLoop();
+        } else if (act === `resume`) {
+          hideOverlay();
+          game.mode = `playing`;
+          if (audio.musicOn) startMusicLoop();
+        } else if (act === `nextLevel`) {
+          prepareLevelIntro(game.currentLevelIndex + 1);
+          hideOverlay();
+          game.mode = `playing`;
+          if (LEVELS[game.currentLevelIndex].isBoss) playSfx(`bossStart`);
+          if (audio.musicOn) startMusicLoop();
+        } else if (act === `retryLevel`) {
+          game.lives = 3;
+          prepareLevelIntro(game.currentLevelIndex);
+          hideOverlay();
+          game.mode = `playing`;
+          if (audio.musicOn) startMusicLoop();
+        } else if (act === `goVictory`) {
+          hideOverlay();
+          window.scrollToVictory();
+        }
+      };
+
+      window.handleOverlaySecondary = function () {
+        const btnS = document.getElementById(`btn-overlay-secondary`);
+        const act = btnS ? btnS.dataset.action : `restartAll`;
+        if (act === `restartAll`) {
+          window.restartFullGame();
+        }
+      };
+
+      window.toggleSound = function () {
+        audio.soundOn = !audio.soundOn;
+        appState.soundOn = audio.soundOn;
+        const btn = document.getElementById(`btn-sound`);
+        if (btn) btn.textContent = `Sonido: ${audio.soundOn ? `ON` : `OFF`}`;
+        saveAppState();
+      };
+
+      window.toggleMusic = function () {
+        audio.musicOn = !audio.musicOn;
+        appState.musicOn = audio.musicOn;
+        const btn = document.getElementById(`btn-music`);
+        if (btn) btn.textContent = `Música: ${audio.musicOn ? `ON` : `OFF`}`;
+        if (audio.musicOn && game.mode === `playing`) {
+          startMusicLoop();
+        } else {
+          stopMusicLoop();
+        }
+        saveAppState();
+      };
+
+      window.togglePause = function () {
+        if (game.mode === `playing`) {
+          game.mode = `paused`;
+          stopMusicLoop();
+          showOverlay(
+            `Juego en Pausa`,
+            `Tómate un respiro y revisa la guía gramatical antes de continuar.`,
+            `Pausa`,
+            false,
+            [],
+            `Continuar`,
+            `Reiniciar desde Nivel 1`,
+            `resume`,
+            `restartAll`
+          );
+        } else if (game.mode === `paused`) {
+          window.handleOverlayPrimary();
+        }
+      };
+
+      window.restartFullGame = function () {
+        game.score = 0;
+        game.lives = 3;
+        game.correctHits = 0;
+        game.wrongHits = 0;
+        prepareLevelIntro(0);
+      };
+
+      window.scrollToVictory = function () {
+        revealVictorySection();
+        const sec = document.getElementById(`victory-section`);
+        if (sec) {
+          sec.scrollIntoView({ behavior: `smooth`, block: `start` });
+        }
+      };
+
+      window.generateCertificate = function (ev) {
+        if (ev) ev.preventDefault();
+        const inpName = document.getElementById(`student-name`);
+        const inpSec = document.getElementById(`student-section`);
+        const errEl = document.getElementById(`cert-form-error`);
+
+        const name = inpName ? inpName.value.trim() : ``;
+        const section = (inpSec && inpSec.value.trim()) ? inpSec.value.trim() : `Séptimo Año A`;
+
+        if (name.length < 3) {
+          if (errEl) errEl.textContent = `Por favor escribe tu nombre completo (mínimo 3 letras) para personalizar el diploma.`;
+          if (inpName) inpName.focus();
+          return;
+        }
+        if (errEl) errEl.textContent = ``;
+
+        appState.studentName = name;
+        appState.studentSection = section;
+        applyCertificateFields(name, section);
+        saveAppState();
+        playSfx(`levelClear`);
+      };
+
+      window.downloadCertificatePng = function () {
+        const name = (document.getElementById(`cert-display-name`) || {}).textContent || `Estudiante`;
+        const section = appState.studentSection || `Séptimo Año A`;
+
+        const off = document.createElement(`canvas`);
+        off.width = 1400;
+        off.height = 990;
+        const ctx = off.getContext(`2d`);
+        if (!ctx) return;
+
+        // Background
+        ctx.fillStyle = PALETTE.bg;
+        ctx.fillRect(0, 0, off.width, off.height);
+
+        // Subtle grid
+        ctx.strokeStyle = PALETTE.outlineVariant;
+        ctx.lineWidth = 1;
+        for (let x = 0; x < off.width; x += 50) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, off.height); ctx.stroke();
+        }
+        for (let y = 0; y < off.height; y += 50) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(off.width, y); ctx.stroke();
+        }
+
+        // Outer Cyan Border
+        ctx.strokeStyle = PALETTE.cyan;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(44, 44, off.width - 88, off.height - 88);
+
+        // Inner Pink Border
+        ctx.strokeStyle = PALETTE.pink;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(68, 68, off.width - 136, off.height - 136);
+
+        ctx.textAlign = `center`;
+
+        ctx.fillStyle = PALETTE.yellow;
+        ctx.font = `700 22px "Space Mono", monospace`;
+        ctx.fillText(`RECONOCIMIENTO GAMER ÉPICO · NIVEL BOSS SUPERADO`, off.width / 2, 145);
+
+        ctx.fillStyle = PALETTE.text;
+        ctx.font = `800 58px "Sora", sans-serif`;
+        ctx.fillText(`Certificado de Maestría`, off.width / 2, 225);
+
+        ctx.fillStyle = PALETTE.cyan;
+        ctx.font = `700 22px "Space Mono", monospace`;
+        ctx.fillText(`PRONOMBRES DEMOSTRATIVOS · LENGUA Y LITERATURA`, off.width / 2, 275);
+
+        ctx.fillStyle = PALETTE.textMuted;
+        ctx.font = `400 24px "Inter", sans-serif`;
+        ctx.fillText(`Se otorga el presente diploma gamer a:`, off.width / 2, 355);
+
+        ctx.fillStyle = PALETTE.pink;
+        ctx.font = `800 52px "Sora", sans-serif`;
+        ctx.fillText(name, off.width / 2, 430);
+
+        ctx.strokeStyle = PALETTE.outline;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(340, 455);
+        ctx.lineTo(off.width - 340, 455);
+        ctx.stroke();
+
+        ctx.fillStyle = PALETTE.text;
+        ctx.font = `700 22px "Space Mono", monospace`;
+        ctx.fillText(`ESTUDIANTE DE ${section.toUpperCase()}`, off.width / 2, 500);
+
+        ctx.fillStyle = PALETTE.textMuted;
+        ctx.font = `400 23px "Inter", sans-serif`;
+        ctx.fillText(`Por haber superado con éxito los 6 niveles del Laberinto Demostrativo`, off.width / 2, 575);
+        ctx.fillText(`y derrotado al Guardián Léxico, acreditando su maestría en los pronombres`, off.width / 2, 612);
+        ctx.fillText(`demostrativos de cercanía, distancia media y lejanía.`, off.width / 2, 649);
+
+        // Score Pill
+        ctx.strokeStyle = PALETTE.cyan;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(520, 690, 360, 48);
+        ctx.fillStyle = PALETTE.cyan;
+        ctx.font = `700 20px "Space Mono", monospace`;
+        ctx.fillText(`PUNTAJE FINAL: ${String(game.score).padStart(4, `0`)} PTS`, off.width / 2, 722);
+
+        // Signature Block
+        ctx.strokeStyle = PALETTE.outline;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(500, 825);
+        ctx.lineTo(900, 825);
+        ctx.stroke();
+
+        ctx.fillStyle = PALETTE.text;
+        ctx.font = `700 28px "Sora", sans-serif`;
+        ctx.fillText(`Ing./Mg. Jury Navas`, off.width / 2, 865);
+
+        ctx.fillStyle = PALETTE.yellow;
+        ctx.font = `400 20px "Inter", sans-serif`;
+        ctx.fillText(`¡Felicitaciones por culminar este reto épico!`, off.width / 2, 902);
+
+        if (typeof off.toDataURL !== `function`) return;
+        const dataUrl = off.toDataURL(`image/png`);
+        if (!dataUrl || typeof dataUrl !== `string` || dataUrl.indexOf(`,`) === -1) return;
+        const base64 = dataUrl.split(`,`)[1];
+        if (!base64) return;
+        const safeFileName = `diploma-demostrativos-${name.toLowerCase().replace(/[^a-z0-9]+/g, `-`)}.png`;
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+          window.notebookAppApi.triggerFileDownload({
+            content: base64,
+            contentType: `image/png`,
+            encoding: `base64`,
+            filename: safeFileName
+          });
+        } else {
+          const link = document.createElement(`a`);
+          link.href = dataUrl;
+          link.download = safeFileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
+      };
+
+      // =========================================================
+      // 12. INPUT HANDLING (KEYBOARD, D-PAD TOUCH, CANVAS SWIPE)
+      // =========================================================
+      function sendDirection(dir) {
+        if (game.mode !== `playing`) return;
+        ensureAudioCtx();
+        game.player.queuedDir = dir;
+        if (game.player.dir === `none`) {
+          const cx = Math.round(game.player.x);
+          const cy = Math.round(game.player.y);
+          const v = DIR_VECTORS[dir];
+          if (isWalkable(cx + v.dx, cy + v.dy)) {
+            game.player.x = cx;
+            game.player.y = cy;
+            game.player.dir = dir;
+            game.player.facingAngle = v.angle;
+          }
+        }
+      }
+
+      function setupInputs() {
+        window.addEventListener(`keydown`, function (e) {
+          const key = e.key.toLowerCase();
+          if ([`arrowup`, `arrowdown`, `arrowleft`, `arrowright`, ` `].indexOf(key) !== -1) {
+            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : ``;
+            if (activeTag !== `input` && activeTag !== `textarea`) {
+              e.preventDefault();
+            }
+          }
+          if (key === `arrowup` || key === `w`) sendDirection(`up`);
+          else if (key === `arrowdown` || key === `s`) sendDirection(`down`);
+          else if (key === `arrowleft` || key === `a`) sendDirection(`left`);
+          else if (key === `arrowright` || key === `d`) sendDirection(`right`);
+          else if (key === ` ` || key === `p`) {
+            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : ``;
+            if (activeTag !== `input` && activeTag !== `textarea`) {
+              window.togglePause();
+            }
+          }
+        });
+
+        // Virtual D-pad buttons
+        const dpadButtons = document.querySelectorAll(`.dpad-btn`);
+        dpadButtons.forEach(function (btn) {
+          const dir = btn.getAttribute(`data-dir`);
+          btn.addEventListener(`pointerdown`, function (e) {
+            e.preventDefault();
+            btn.classList.add(`is-pressed`);
+            sendDirection(dir);
+          });
+          btn.addEventListener(`pointerup`, function () {
+            btn.classList.remove(`is-pressed`);
+          });
+          btn.addEventListener(`pointerleave`, function () {
+            btn.classList.remove(`is-pressed`);
+          });
+          btn.addEventListener(`click`, function () {
+            sendDirection(dir);
+          });
+        });
+
+        // Optional swipe on canvas for touch convenience
+        const canvas = document.getElementById(`game-canvas`);
+        if (canvas) {
+          let touchStartX = 0;
+          let touchStartY = 0;
+          canvas.addEventListener(`touchstart`, function (e) {
+            if (e.touches.length > 0) {
+              touchStartX = e.touches[0].clientX;
+              touchStartY = e.touches[0].clientY;
+            }
+          }, { passive: true });
+          canvas.addEventListener(`touchmove`, function (e) {
+            if (e.touches.length === 0 || game.mode !== `playing`) return;
+            const dx = e.touches[0].clientX - touchStartX;
+            const dy = e.touches[0].clientY - touchStartY;
+            if (Math.hypot(dx, dy) > 22) {
+              if (Math.abs(dx) > Math.abs(dy)) {
+                sendDirection(dx > 0 ? `right` : `left`);
+              } else {
+                sendDirection(dy > 0 ? `down` : `up`);
+              }
+              touchStartX = e.touches[0].clientX;
+              touchStartY = e.touches[0].clientY;
+            }
+          }, { passive: true });
+        }
+      }
+
+      // =========================================================
+      // 13. INITIALIZATION
+      // =========================================================
+      async function initApp() {
+        setupInputs();
+
+        const saved = await loadAppState();
+        if (saved) {
+          if (typeof saved.bestScore === `number`) appState.bestScore = saved.bestScore;
+          if (typeof saved.highestLevel === `number`) appState.highestLevel = saved.highestLevel;
+          if (typeof saved.completedAll === `boolean`) appState.completedAll = saved.completedAll;
+          if (typeof saved.studentName === `string`) appState.studentName = saved.studentName;
+          if (typeof saved.studentSection === `string` && saved.studentSection) appState.studentSection = saved.studentSection;
+          if (typeof saved.soundOn === `boolean`) {
+            appState.soundOn = saved.soundOn;
+            audio.soundOn = saved.soundOn;
+          }
+          if (typeof saved.musicOn === `boolean`) {
+            appState.musicOn = saved.musicOn;
+            audio.musicOn = saved.musicOn;
+          }
+        }
+
+        const btnSound = document.getElementById(`btn-sound`);
+        const btnMusic = document.getElementById(`btn-music`);
+        if (btnSound) btnSound.textContent = `Sonido: ${audio.soundOn ? `ON` : `OFF`}`;
+        if (btnMusic) btnMusic.textContent = `Música: ${audio.musicOn ? `ON` : `OFF`}`;
+
+        prepareLevelIntro(0);
+
+        if (appState.completedAll) {
+          revealVictorySection();
+        }
+
+        if (game.animId) cancelAnimationFrame(game.animId);
+        game.animId = requestAnimationFrame(mainLoop);
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+
+      if (document.readyState === `loading`) {
+        document.addEventListener(`DOMContentLoaded`, initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
