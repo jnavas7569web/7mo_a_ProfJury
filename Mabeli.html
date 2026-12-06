@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disco Interactivo CME - Criterios Médicos de Elegibilidad (OMS)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --cat1: #10b981;
+    --cat1-bg: rgba(16, 185, 129, 0.15);
+    --cat2: #3b82f6;
+    --cat2-bg: rgba(59, 130, 246, 0.15);
+    --cat3: #f59e0b;
+    --cat3-bg: rgba(245, 158, 11, 0.15);
+    --cat4: #ef4444;
+    --cat4-bg: rgba(239, 68, 68, 0.15);
+  }
+
+  body.light {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --accent: #0284c7;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0284c7, #10b981);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+  }
+
+  .brand h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .brand p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  button.btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+
+  button.btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  main {
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Leyenda de Categorías OMS */
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .legend-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cat-badge {
+    min-width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    color: #fff;
+  }
+
+  .c1 { background: var(--cat1); }
+  .c2 { background: var(--cat2); }
+  .c3 { background: var(--cat3); }
+  .c4 { background: var(--cat4); }
+
+  .legend-text h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .legend-text p {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+
+  /* Contenedor Principal */
+  .workspace {
+    display: grid;
+    grid-template-columns: 430px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .panel-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Buscador y Filtros */
+  .controls-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .search-input, .select-input {
+    width: 100%;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    outline: none;
+  }
+
+  .search-input:focus, .select-input:focus {
+    border-color: var(--accent);
+  }
+
+  /* Rueda Interactiva SVG */
+  .wheel-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #wheel-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    user-select: none;
+  }
+
+  .wheel-slice {
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .wheel-slice:hover path {
+    filter: brightness(1.2);
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 20px solid #f43f5e;
+    z-index: 10;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+  }
+
+  .wheel-nav {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  /* Panel Derecho: Condición Activa + Gráficas + Resultados */
+  .right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .condition-banner {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.18), rgba(16, 185, 129, 0.14));
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .condition-group-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #0f172a;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .condition-banner h2 {
+    font-size: 1.35rem;
+    margin-bottom: 6px;
+  }
+
+  .condition-banner p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  /* Gráficas Visuales */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+  }
+
+  .chart-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .chart-card h4 {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+
+  .bar-label {
+    width: 110px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 14px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
+  }
+
+  .bar-val {
+    width: 44px;
+    text-align: right;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  /* Resumen Donut / Distribución */
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+
+  .stat-lbl {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  /* Tarjetas de Métodos Anticonceptivos */
+  .methods-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+
+  .method-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .method-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .method-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .method-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+
+  .method-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .score-pill {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .method-verdict {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+
+  .v-1 { background: var(--cat1-bg); color: var(--cat1); }
+  .v-2 { background: var(--cat2-bg); color: var(--cat2); }
+  .v-3 { background: var(--cat3-bg); color: var(--cat3); }
+  .v-4 { background: var(--cat4-bg); color: var(--cat4); }
+
+  .method-note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 18px 20px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: auto;
+  }
+
+  footer strong {
+    color: var(--accent);
+  }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .legend-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .legend-grid {
+      grid-template-columns: 1fr;
+    }
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+    .wheel-wrapper {
+      max-width: 300px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">⊕</div>
+    <div>
+      <h1>Disco Interactivo CME • OMS</h1>
+      <p>Criterios Médicos de Elegibilidad para el Uso de Anticonceptivos</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="toggleTheme()" id="themeBtn">☀️ Modo Claro</button>
+  </div>
+</header>
+
+<main>
+  <!-- Leyenda Categorías OMS -->
+  <section class="legend-grid" aria-label="Categorías de Elegibilidad OMS">
+    <div class="legend-card">
+      <div class="cat-badge c1">1</div>
+      <div class="legend-text">
+        <h3>Sin restricciones</h3>
+        <p>Use el método en cualquier circunstancia.</p>
+      </div>
+    </div>
+    <div class="legend-card">
+      <div class="cat-badge c2">2</div>
+      <div class="legend-text">
+        <h3>Ventajas superan riesgos</h3>
+        <p>Generalmente se usa; puede requerir seguimiento.</p>
+      </div>
+    </div>
+    <div class="legend-card">
+      <div class="cat-badge c3">3</div>
+      <div class="legend-text">
+        <h3>Riesgos superan ventajas</h3>
+        <p>No recomendado salvo que no haya opción aceptable.</p>
+      </div>
+    </div>
+    <div class="legend-card">
+      <div class="cat-badge c4">4</div>
+      <div class="legend-text">
+        <h3>Riesgo inaceptable</h3>
+        <p>El método no debe utilizarse.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Área Interactiva -->
+  <section class="workspace">
+    <!-- Columna Izquierda: Disco Giratorio y Buscador -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>🎯 Selector de Condición Médica</span>
+        <span style="font-size:0.78rem; color:var(--text-muted);" id="counterLabel">1 / 20</span>
+      </div>
+
+      <div class="controls-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Buscar condición (ej. migraña, lactancia, diabetes...)" oninput="filterConditions()">
+        <select id="groupFilter" class="select-input" onchange="filterConditions()">
+          <option value="ALL">📂 Todas las categorías clínicas</option>
+          <option value="Posparto y Lactancia">🤱 Posparto y Lactancia</option>
+          <option value="Cardiovascular">❤️ Cardiovascular y Tabaquismo</option>
+          <option value="Neurológico">🧠 Neurológico (Migrañas / Epilepsia)</option>
+          <option value="Metabólico y Hepático">🩺 Metabólico, Hepático y VIH</option>
+          <option value="Ginecológico">🎗️ Ginecológico y Oncológico</option>
+        </select>
+        <select id="conditionSelect" class="select-input" onchange="selectConditionByIndex(this.value)"></select>
+      </div>
+
+      <div class="wheel-wrapper">
+        <div class="wheel-pointer" title="Condición seleccionada"></div>
+        <svg id="wheel-svg" viewBox="-160 -160 320 320"></svg>
+      </div>
+
+      <div class="wheel-nav">
+        <button class="btn" onclick="stepWheel(-1)">◀ Anterior</button>
+        <button class="btn" onclick="randomCondition()">🎲 Aleatorio</button>
+        <button class="btn" onclick="stepWheel(1)">Siguiente ▶</button>
+      </div>
+    </div>
+
+    <!-- Columna Derecha: Análisis Visual y Tarjetas por Método -->
+    <div class="right-column">
+      <div class="condition-banner">
+        <span class="condition-group-tag" id="activeGroup">Categoría</span>
+        <h2 id="activeTitle">Cargando condición...</h2>
+        <p id="activeDesc">Descripción clínica y consideraciones de inicio (I) o continuación (C).</p>
+      </div>
+
+      <!-- Gráficas Comparativas -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h4>📊 Nivel de Riesgo por Método (Escala 1 a 4)</h4>
+          <div id="barChartContainer"></div>
+        </div>
+        <div class="chart-card">
+          <h4>📈 Resumen de Seguridad Clínica</h4>
+          <div class="summary-stats" id="summaryStats"></div>
+          <p style="font-size:0.75rem; color:var(--text-muted); margin-top:12px; line-height:1.35;">
+            <strong>Nota:</strong> <b>I</b> = Inicio del método | <b>C</b> = Continuación del método cuando la condición aparece durante su uso.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tarjetas Detalladas por Método Anticonceptivo -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>💊 Evaluación Detallada por Método Anticonceptivo</span>
+        </div>
+        <div class="methods-grid" id="methodsGrid"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Herramienta interactiva basada en los Criterios Médicos de Elegibilidad de la OMS (5.ª ed.) • Desarrollado por <strong>Ing. Jury Navas</strong>
+</footer>
+
+<script>
+const METODOS = [
+  { id: 'aoc', nombre: 'Anticonceptivos Orales Combinados (AOC)', corto: 'Píldora Comb.' },
+  { id: 'aic', nombre: 'Inyectables Combinados / Parche / Anillo', corto: 'Parche / Anillo' },
+  { id: 'pps', nombre: 'Píldoras de Progestágeno Solo (PPS)', corto: 'Píldora Prog.' },
+  { id: 'ampr', nombre: 'Inyectable Progestágeno (AMPR / EN-NET)', corto: 'Inyectable Prog.' },
+  { id: 'imp', nombre: 'Implantes Subdérmicos (LNG / ETG)', corto: 'Implante' },
+  { id: 'diu_cu', nombre: 'DIU de Cobre (DIU-Cu)', corto: 'DIU Cobre' },
+  { id: 'diu_lng', nombre: 'DIU Liberador de Levonorgestrel (DIU-LNG)', corto: 'DIU Hormonal' }
+];
+
+const CONDICIONES = [
+  {
+    titulo: 'Lactancia materna (< 6 semanas posparto)',
+    corto: 'Lactancia < 6 sem',
+    grupo: 'Posparto y Lactancia',
+    descripcion: 'Mujeres que amamantan durante las primeras 6 semanas después del parto. Se prioriza no afectar la producción de leche ni exponer al recién nacido a estrógenos.',
+    valores: { aoc: '4', aic: '4', pps: '2', ampr: '2', imp: '2', diu_cu: '1*', diu_lng: '1*' },
+    notas: {
+      aoc: 'Contraindicado por riesgo trombótico y reducción del volumen de leche.',
+      aic: 'Evitar estrógenos en las primeras 6 semanas posparto.',
+      pps: 'Generalmente seguro; no afecta la lactancia.',
+      ampr: 'Ventajas superan riesgos teóricos neonatales.',
+      imp: 'Opción segura de larga duración durante la lactancia.',
+      diu_cu: 'Cat. 1 si se inserta <48 h o ≥4 sem; Cat. 3 entre 48 h y <4 sem.',
+      diu_lng: 'Cat. 1 si se inserta <48 h o ≥4 sem; Cat. 3 entre 48 h y <4 sem.'
+    }
+  },
+  {
+    titulo: 'Lactancia materna (6 semanas a < 6 meses)',
+    corto: 'Lactancia 6s-6m',
+    grupo: 'Posparto y Lactancia',
+    descripcion: 'Lactancia establecida entre las 6 semanas y los 6 meses posparto.',
+    valores: { aoc: '3', aic: '3', pps: '1', ampr: '1', imp: '1', diu_cu: '1', diu_lng: '1' },
+    notas: {
+      aoc: 'Generalmente no recomendado mientras persista lactancia exclusiva.',
+      aic: 'Los estrógenos pueden disminuir la cantidad de leche materna.',
+      pps: 'Sin restricciones; ideal durante la lactancia.',
+      ampr: 'Sin restricciones de uso.',
+      imp: 'Sin restricciones de uso.',
+      diu_cu: 'Sin restricciones tras las 4 semanas posparto.',
+      diu_lng: 'Sin restricciones tras las 4 semanas posparto.'
+    }
+  },
+  {
+    titulo: 'Posparto sin lactancia (< 21 días, sin otros factores TEV)',
+    corto: 'Posparto < 21d',
+    grupo: 'Posparto y Lactancia',
+    descripcion: 'Mujeres que no amamantan en las primeras 3 semanas tras el parto debido al estado de hipercoagulabilidad fisiológica.',
+    valores: { aoc: '3', aic: '3', pps: '1', ampr: '1', imp: '1', diu_cu: '1*', diu_lng: '1*' },
+    notas: {
+      aoc: 'Riesgo elevado de tromboembolismo venoso (TEV) en los primeros 21 días.',
+      aic: 'Riesgo trombótico elevado; esperar al menos 21 días (o 42 si hay factores de riesgo).',
+      pps: 'Puede iniciarse inmediatamente posparto sin restricciones.',
+      ampr: 'Puede iniciarse inmediatamente posparto sin restricciones.',
+      imp: 'Puede iniciarse inmediatamente posparto sin restricciones.',
+      diu_cu: 'Inserción inmediata (<48 h) es Cat. 1; entre 48 h y 4 sem es Cat. 3.',
+      diu_lng: 'Inserción inmediata (<48 h) es Cat. 1; entre 48 h y 4 sem es Cat. 3.'
+    }
+  },
+  {
+    titulo: 'Tabaquismo (Edad ≥ 35 años y < 15 cigarrillos/día)',
+    corto: 'Fumadora ≥35 (<15)',
+    grupo: 'Cardiovascular',
+    descripcion: 'Mujeres fumadoras de 35 años o más con consumo moderado de tabaco.',
+    valores: { aoc: '3', aic: '3', pps: '1', ampr: '1', imp: '1', diu_cu: '1', diu_lng: '1' },
+    notas: {
+      aoc: 'Aumenta significativamente el riesgo de infarto y evento cerebrovascular.',
+      aic: 'No recomendado por componente estrogénico.',
+      pps: 'Libre de estrógenos; seguro en fumadoras.',
+      ampr: 'Sin restricciones.',
+      imp: 'Sin restricciones.',
+      diu_cu: 'Excelente opción no hormonal.',
+      diu_lng: 'Sin restricciones.'
+    }
+  },
+  {
+    titulo: 'Tabaquismo (Edad ≥ 35 años y ≥ 15 cigarrillos/día)',
+    corto: 'Fumadora ≥35 (≥15)',
+    grupo: 'Cardiovascular',
+    descripcion: 'Tabaquismo intenso en mujeres de 35 años o más: riesgo cardiovascular alto con estrógenos.',
+    valores: { aoc: '4', aic: '4', pps: '1', ampr: '1', imp: '1', diu_cu: '1', diu_lng: '1' },
+    notas: {
+      aoc: 'Contraindicación absoluta por riesgo cardiovascular grave.',
+      aic: 'Contraindicación absoluta.',
+      pps: 'Sin restricciones.',
+      ampr: 'Sin restricciones.',
+      imp: 'Sin restricciones.',
+      diu_cu: 'Sin restricciones.',
+      diu_lng: 'Sin restricciones.'
+    }
+  },
+  {
+    titulo: 'Hipertensión arterial controlada',
+    corto: 'HTA Controlada',
+    grupo: 'Cardiovascular',
+    descripcion: 'Pacientes con diagnóstico de hipertensión cuya presión arterial se mantiene controlada y puede evaluarse periódicamente.',
+    valores: { aoc: '3', aic: '3', pps: '1', ampr: '2', imp: '1', diu_cu: '1', diu_lng: '1' },
+    notas: {
+      aoc: 'Los estrógenos pueden elevar la presión arterial y el riesgo vascular.',
+      aic: 'Generalmente no recomendado.',
+      pps: 'Sin restricciones.',
+      ampr: 'Puede tener leve efecto sobre lípidos; seguimiento recomendado.',
+      imp: 'Sin restricciones.',
+      diu_cu: 'Sin restricciones.',
+      diu_lng: 'Sin restricciones.'
+    }
+  },
+  {
+    titulo: 'Hipertensión grave (Sistólica ≥ 160 o Diastólica ≥ 100)',
+    corto: 'HTA Grave ≥160/100',
+    grupo: 'Cardiovascular',
+    descripcion: 'Hipertensión arterial severa no controlada.',
+    valores: { aoc: '4', aic: '4', pps: '2', ampr: '3', imp: '2', diu_cu: '1', diu_lng: '2' },
+    notas: {
+      aoc: 'Riesgo inaceptable de ACV e infarto de miocardio.',
+      aic: 'Contraindicado.',
+      pps: 'Las ventajas superan los riesgos.',
+      ampr: 'No recomendado por posible efecto vascular residual.',
+      imp: 'Opción segura tras valoración clínica.',
+      diu_cu: 'Método de elección sin impacto cardiovascular.',
+      diu_lng: 'Ventajas superan riesgos.'
+    }
+  },
+  {
+    titulo: 'Trombosis Venosa Profunda (TVP) o Embolia Pulmonar aguda',
+    corto: 'TVP / EP Aguda',
+    grupo: 'Cardiovascular',
+    descripcion: 'Episodio agudo de tromboembolismo venoso o antecedentes de TVP/EP.',
+    valores: { aoc: '4', aic: '4', pps: '3', ampr: '3', imp: '3', diu_cu: '1', diu_lng: '3' },
+    notas: {
+      aoc: 'Contraindicado de forma absoluta.',
+      aic: 'Contraindicado de forma absoluta.',
+      pps: 'En fase aguda no recomendado (Cat. 2 si es antecedente sin anticoagulación).',
+      ampr: 'En fase aguda no recomendado.',
+      imp: 'En fase aguda no recomendado.',
+      diu_cu: 'Sin restricciones; método no hormonal más seguro.',
+      diu_lng: 'En fase aguda Cat. 3 (Cat. 2 en antecedente).'
+    }
+  },
+  {
+    titulo: 'Migraña sin aura (Edad < 35 años)',
+    corto: 'Migraña s/aura <35',
+    grupo: 'Neurológico',
+    descripcion: 'Cefalea migrañosa sin síntomas neurológicos focales (aura) en mujeres menores de 35 años.',
+    valores: { aoc: '2 (I) / 3 (C)', aic: '2 (I) / 3 (C)', pps: '1 (I) / 2 (C)', ampr: '2', imp: '2', diu_cu: '1', diu_lng: '2' },
+    notas: {
+      aoc: 'Cat. 2 para iniciar; si aparece o empeora durante el uso pasa a Cat. 3.',
+      aic: 'Cat. 2 al inicio; Cat. 3 en continuación si empeora.',
+      pps: 'Cat. 1 al iniciar; Cat. 2 en continuación.',
+      ampr: 'Generalmente seguro.',
+      imp: 'Generalmente seguro.',
+      diu_cu: 'Sin restricciones.',
+      diu_lng: 'Ventajas superan riesgos.'
+    }
+  },
+  {
+    titulo: 'Migraña con aura (a cualquier edad)',
+    corto: 'Migraña con aura',
+    grupo: 'Neurológico',
+    descripcion: 'Migraña acompañada de síntomas neurológicos focales transitorios (destellos visuales, parestesias). Incrementa el riesgo de accidente cerebrovascular isquémico.',
+    valores: { aoc: '4', aic: '4', pps: '2 (I) / 3 (C)', ampr: '2 (I) / 3 (C)', imp: '2 (I) / 3 (C)', diu_cu: '1', diu_lng: '2 (I) / 3 (C)' },
+    notas: {
+      aoc: 'Contraindicación absoluta a cualquier edad por riesgo de ACV.',
+      aic: 'Contraindicación absoluta.',
+      pps: 'Puede iniciarse (Cat. 2), evaluar si las migrañas empeoran (Cat. 3).',
+      ampr: 'Cat. 2 inicio / Cat. 3 continuación.',
+      imp: 'Cat. 2 inicio / Cat. 3 continuación.',
+      diu_cu: 'Método de primera elección sin restricciones.',
+      diu_lng: 'Cat. 2 inicio / Cat. 3 continuación.'
+    }
+  },
+  {
+    titulo: 'Tratamiento con anticonvulsivos (Fenitoína, Carbamazepina, Topiramato)',
+    corto: 'Anticonvulsivos',
+    grupo: 'Neurológico',
+    descripcion: 'Fármacos inductores de enzimas hepáticas que aceleran el metabolismo de las hormonas anticonceptivas y reducen su eficacia.',
+    valores: { aoc: '3', aic: '2', pps: '3', ampr: '1', imp: '2', diu_cu: '1', diu_lng: '1' },
+    notas: {
+      aoc: 'Disminuye la eficacia anticonceptiva; riesgo de embarazo no planificado.',
+      aic: 'Parche/anillo tienen menor interacción hepática de primer paso.',
+      pps: 'Alta tasa de fallo por inducción enzimática.',
+      ampr: 'La eficacia de AMPR no se ve afectada por inductores enzimáticos.',
+      imp: 'Puede reducirse ligeramente la eficacia al final de su vida útil.',
+      diu_cu: 'Eficacia intacta; sin restricciones.',
+      diu_lng: 'Acción local uterina no afectada por fármacos hepáticos.'
+    }
+  },
+  {
+    titulo: 'Diabetes sin enfermedad vascular (> 20 años o no complicada)',
+    corto: 'Diabetes simple',
+    grupo: 'Metabólico y Hepático',
+    descripcion: 'Diabetes mellitus insulinodependiente o no insulinodependiente sin nefropatía, retinopatía ni neuropatía.',
+    valores: { aoc: '2', aic: '2', pps: '2', ampr: '2', imp: '2', diu_cu: '1', diu_lng: '2' },
+    notas: {
+      aoc: 'Generalmente se usa; vigilar perfil lipídico y glucémico.',
+      aic: 'Ventajas superan riesgos.',
+      pps: 'Seguro.',
+      ampr: 'Seguro.',
+      imp: 'Seguro.',
+      diu_cu: 'Sin restricciones.',
+      diu_lng: 'Ventajas superan riesgos.'
+    }
+  },
+  {
+    titulo: 'Diabetes con nefropatía, retinopatía, neuropatía o > 20 años',
+    corto: 'Diabetes complicada',
+    grupo: 'Metabólico y Hepático',
+    descripcion: 'Diabetes de larga evolución o con daño vascular establecido.',
+    valores: { aoc: '3/4', aic: '3/4', pps: '2', ampr: '3', imp: '2', diu_cu: '1', diu_lng: '2' },
+    notas: {
+      aoc: 'Cat. 3 o 4 según la gravedad del daño vascular.',
+      aic: 'Cat. 3 o 4 según gravedad.',
+      pps: 'Opción hormonal segura.',
+      ampr: 'No recomendado por posible impacto en lípidos y función vascular.',
+      imp: 'Ventajas superan riesgos.',
+      diu_cu: 'Sin restricciones.',
+      diu_lng: 'Ventajas superan riesgos.'
+    }
+  },
+  {
+    titulo: 'Obesidad (IMC ≥ 30 kg/m²)',
+    corto: 'Obesidad IMC ≥30',
+    grupo: 'Metabólico y Hepático',
+    descripcion: 'Índice de masa corporal igual o superior a 30 kg/m² sin otros factores de riesgo cardiovascular.',
+    valores: { aoc: '2', aic: '2', pps: '1', ampr: '1', imp: '1', diu_cu: '1', diu_lng: '1' },
+    notas: {
+      aoc: 'Leve incremento relativo de riesgo de TEV, pero las ventajas superan los riesgos.',
+      aic: 'En parche transdérmico puede haber menor eficacia si peso > 90 kg.',
+      pps: 'Sin restricciones.',
+      ampr: 'Sin restricciones (en adolescentes <18 años con IMC ≥30 es Cat. 2).',
+      imp: 'Alta eficacia independiente del peso corporal.',
+      diu_cu: 'Sin restricciones.',
+      diu_lng: 'Sin restricciones.'
+    }
+  },
+  {
+    titulo: 'Cirrosis grave descompensada o Tumores hepáticos malignos',
+    corto: 'Hepatopatía grave',
+    grupo: 'Metabólico y Hepático',
+    descripcion: 'Enfermedad hepática severa o adenoma hepatocelular / hepatoma maligno.',
+    valores: { aoc: '4', aic: '4', pps: '3', ampr: '3', imp: '3', diu_cu: '1', diu_lng: '3' },
+    notas: {
+      aoc: 'Las hormonas se metabolizan en el hígado y pueden agravar tumores hepáticos.',
+      aic: 'Contraindicación absoluta.',
+      pps: 'Generalmente no recomendado.',
+      ampr: 'Generalmente no recomendado.',
+      imp: 'Generalmente no recomendado.',
+      diu_cu: 'Único método sin restricciones metabólicas ni hormonales.',
+      diu_lng: 'Generalmente no recomendado en hepatopatía severa.'
+    }
+  },
+  {
+    titulo: 'Enfermedad clínica por VIH grave o avanzada (Estadios 3 o 4 OMS)',
+    corto: 'VIH Avanzado (3-4)',
+    grupo: 'Metabólico y Hepático',
+    descripcion: 'Pacientes con enfermedad avanzada por VIH. Recordar siempre recomendar doble protección (condón) para prevenir transmisión de ITS/VIH.',
+    valores: { aoc: '1', aic: '1', pps: '1', ampr: '1', imp: '1', diu_cu: '3 (I) / 2 (C)', diu_lng: '3 (I) / 2 (C)' },
+    notas: {
+      aoc: 'Sin restricciones (verificar interacciones si toma ciertos antirretrovirales).',
+      aic: 'Sin restricciones.',
+      pps: 'Sin restricciones.',
+      ampr: 'Sin restricciones.',
+      imp: 'Sin restricciones.',
+      diu_cu: 'No iniciar (Cat. 3) hasta estabilizar clínicamente con terapia antirretroviral.',
+      diu_lng: 'No iniciar (Cat. 3) en estadio 3-4 no tratado; si ya lo usa puede continuar (Cat. 2).'
+    }
+  },
+  {
+    titulo: 'Cáncer de mama actual',
+    corto: 'Cáncer mama actual',
+    grupo: 'Ginecológico',
+    descripcion: 'Diagnóstico activo de cáncer de mama (tumor hormonosensible).',
+    valores: { aoc: '4', aic: '4', pps: '4', ampr: '4', imp: '4', diu_cu: '1', diu_lng: '4' },
+    notas: {
+      aoc: 'Contraindicación absoluta para todos los métodos hormonales.',
+      aic: 'Contraindicación absoluta.',
+      pps: 'Contraindicación absoluta.',
+      ampr: 'Contraindicación absoluta.',
+      imp: 'Contraindicación absoluta.',
+      diu_cu: 'Método de elección no hormonal.',
+      diu_lng: 'Contraindicación absoluta por contener levonorgestrel.'
+    }
+  },
+  {
+    titulo: 'Enfermedad Pélvica Inflamatoria (EPI) o Cervicitis purulenta actual',
+    corto: 'EPI / Cervicitis',
+    grupo: 'Ginecológico',
+    descripcion: 'Infección pélvica activa, clamidia o gonorrea sin tratar.',
+    valores: { aoc: '1', aic: '1', pps: '1', ampr: '1', imp: '1', diu_cu: '4 (I) / 2 (C)', diu_lng: '4 (I) / 2 (C)' },
+    notas: {
+      aoc: 'Sin restricciones.',
+      aic: 'Sin restricciones.',
+      pps: 'Sin restricciones.',
+      ampr: 'Sin restricciones.',
+      imp: 'Sin restricciones.',
+      diu_cu: 'No insertar DIU durante infección activa (Cat. 4); tratar primero.',
+      diu_lng: 'No insertar DIU durante infección activa (Cat. 4); tratar primero.'
+    }
+  },
+  {
+    titulo: 'Sangrado vaginal inexplicable (antes de evaluación)',
+    corto: 'Sangrado sin dx',
+    grupo: 'Ginecológico',
+    descripcion: 'Hemorragia uterina anormal sospechosa de patología subyacente aún no diagnosticada.',
+    valores: { aoc: '2', aic: '2', pps: '2', ampr: '3', imp: '3', diu_cu: '4 (I) / 2 (C)', diu_lng: '4 (I) / 2 (C)' },
+    notas: {
+      aoc: 'Puede usarse mientras se evalúa, aunque puede enmascarar síntomas.',
+      aic: 'Ventajas superan riesgos.',
+      pps: 'Ventajas superan riesgos.',
+      ampr: 'Puede alterar el patrón de sangrado y dificultar el diagnóstico.',
+      imp: 'Puede dificultar la evaluación diagnóstica inicial.',
+      diu_cu: 'No insertar hasta descartar embarazo o patología endometrial.',
+      diu_lng: 'No insertar hasta completar evaluación diagnóstica.'
+    }
+  },
+  {
+    titulo: 'Nuliparidad (Mujer que no ha tenido hijos) y Adolescencia (< 20 años)',
+    corto: 'Nulípara / Joven',
+    grupo: 'Ginecológico',
+    descripcion: 'La edad joven y el no haber tenido partos previos no impiden el uso de métodos reversibles de larga duración.',
+    valores: { aoc: '1', aic: '1', pps: '1', ampr: '2', imp: '1', diu_cu: '2', diu_lng: '2' },
+    notas: {
+      aoc: 'Sin restricciones desde la menarquia.',
+      aic: 'Sin restricciones.',
+      pps: 'Sin restricciones.',
+      ampr: 'En <18 años es Cat. 2 por efecto reversible sobre densidad mineral ósea.',
+      imp: 'Sin restricciones; altísima eficacia.',
+      diu_cu: 'Seguro en nulíparas; leve mayor riesgo de expulsión.',
+      diu_lng: 'Seguro y muy eficaz en nulíparas y adolescentes.'
+    }
+  }
+];
+
+let filteredList = [...CONDICIONES];
+let currentIndex = 0;
+
+function parseNumericCat(valStr) {
+  const match = String(valStr).match(/[1-4]/);
+  return match ? parseInt(match[0], 10) : 1;
+}
+
+function getCatLabel(num) {
+  switch(num) {
+    case 1: return 'Sin restricciones';
+    case 2: return 'Ventajas superan riesgos';
+    case 3: return 'Riesgos superan ventajas';
+    case 4: return 'No usar (Contraindicado)';
+    default: return '';
+  }
+}
+
+function populateSelect() {
+  const select = document.getElementById('conditionSelect');
+  select.innerHTML = '';
+  filteredList.forEach((cond, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = `${idx + 1}. ${cond.titulo}`;
+    select.appendChild(opt);
+  });
+  select.value = currentIndex;
+}
+
+function filterConditions() {
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  const group = document.getElementById('groupFilter').value;
+
+  filteredList = CONDICIONES.filter(c => {
+    const matchText = c.titulo.toLowerCase().includes(query) || c.descripcion.toLowerCase().includes(query);
+    const matchGroup = group === 'ALL' || c.grupo === group;
+    return matchText && matchGroup;
+  });
+
+  if (filteredList.length === 0) {
+    filteredList = [...CONDICIONES];
+  }
+
+  currentIndex = 0;
+  populateSelect();
+  renderAll();
+}
+
+function selectConditionByIndex(idx) {
+  currentIndex = parseInt(idx, 10) || 0;
+  renderAll();
+}
+
+function stepWheel(delta) {
+  currentIndex = (currentIndex + delta + filteredList.length) % filteredList.length;
+  document.getElementById('conditionSelect').value = currentIndex;
+  renderAll();
+}
+
+function randomCondition() {
+  if (filteredList.length <= 1) return;
+  let next = currentIndex;
+  while (next === currentIndex) {
+    next = Math.floor(Math.random() * filteredList.length);
+  }
+  currentIndex = next;
+  document.getElementById('conditionSelect').value = currentIndex;
+  renderAll();
+}
+
+function drawWheel() {
+  const svg = document.getElementById('wheel-svg');
+  svg.innerHTML = '';
+  const total = filteredList.length;
+  const radius = 148;
+  const innerRadius = 46;
+  const angleStep = (2 * Math.PI) / total;
+
+  // Rotar para que el elemento seleccionado quede arriba (-90 grados)
+  const rotationOffset = -Math.PI / 2 - (currentIndex * angleStep + angleStep / 2);
+
+  filteredList.forEach((cond, i) => {
+    const startAngle = i * angleStep + rotationOffset;
+    const endAngle = startAngle + angleStep;
+    const midAngle = (startAngle + endAngle) / 2;
+    const isSelected = i === currentIndex;
+
+    const x1 = Math.cos(startAngle) * radius;
+    const y1 = Math.sin(startAngle) * radius;
+    const x2 = Math.cos(endAngle) * radius;
+    const y2 = Math.sin(endAngle) * radius;
+
+    const ix1 = Math.cos(endAngle) * innerRadius;
+    const iy1 = Math.sin(endAngle) * innerRadius;
+    const ix2 = Math.cos(startAngle) * innerRadius;
+    const iy2 = Math.sin(startAngle) * innerRadius;
+
+    const largeArc = angleStep > Math.PI ? 1 : 0;
+
+    let d;
+    if (total === 1) {
+      d = `M 0 ${-radius} A ${radius} ${radius} 0 1 1 0 ${radius} A ${radius} ${radius} 0 1 1 0 ${-radius} Z`;
+    } else {
+      d = [
+        `M ${x1} ${y1}`,
+        `A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2}`,
+        `L ${ix1} ${iy1}`,
+        `A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${ix2} ${iy2}`,
+        'Z'
+      ].join(' ');
+    }
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'wheel-slice');
+    g.onclick = () => selectConditionByIndex(i);
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+
+    // Color según peor/mejor nivel o alternancia elegante
+    const scores = Object.values(cond.valores).map(parseNumericCat);
+    const maxRisk = Math.max(...scores);
+    let fillColor = i % 2 === 0 ? '#1e293b' : '#263449';
+    if (isSelected) {
+      fillColor = '#0284c7';
+    } else if (maxRisk === 4) {
+      fillColor = i % 2 === 0 ? '#2b1d28' : '#33202e';
+    }
+
+    path.setAttribute('fill', fillColor);
+    path.setAttribute('stroke', isSelected ? '#38bdf8' : '#475569');
+    path.setAttribute('stroke-width', isSelected ? '2.5' : '1');
+    g.appendChild(path);
+
+    // Texto radial
+    if (total <= 24) {
+      const textRadius = (radius + innerRadius) / 2 + 6;
+      const tx = Math.cos(midAngle) * textRadius;
+      const ty = Math.sin(midAngle) * textRadius;
+      let deg = (midAngle * 180) / Math.PI;
+      if (deg > 90 || deg < -90) deg += 180;
+
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', tx);
+      text.setAttribute('y', ty);
+      text.setAttribute('fill', isSelected ? '#ffffff' : '#cbd5e1');
+      text.setAttribute('font-size', total > 14 ? '8.2' : '9.5');
+      text.setAttribute('font-weight', isSelected ? '800' : '600');
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('dominant-baseline', 'middle');
+      text.setAttribute('transform', `rotate(${deg}, ${tx}, ${ty})`);
+      text.textContent = cond.corto;
+      g.appendChild(text);
+    }
+
+    svg.appendChild(g);
+  });
+
+  // Centro del disco
+  const centerCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  centerCircle.setAttribute('cx', 0);
+  centerCircle.setAttribute('cy', 0);
+  centerCircle.setAttribute('r', innerRadius - 2);
+  centerCircle.setAttribute('fill', '#0f172a');
+  centerCircle.setAttribute('stroke', '#38bdf8');
+  centerCircle.setAttribute('stroke-width', '2.5');
+  svg.appendChild(centerCircle);
+
+  const centerText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  centerText.setAttribute('x', 0);
+  centerText.setAttribute('y', -3);
+  centerText.setAttribute('fill', '#38bdf8');
+  centerText.setAttribute('font-size', '11');
+  centerText.setAttribute('font-weight', '800');
+  centerText.setAttribute('text-anchor', 'middle');
+  centerText.textContent = 'CME';
+  svg.appendChild(centerText);
+
+  const subText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  subText.setAttribute('x', 0);
+  subText.setAttribute('y', 11);
+  subText.setAttribute('fill', '#94a3b8');
+  subText.setAttribute('font-size', '8.5');
+  subText.setAttribute('text-anchor', 'middle');
+  subText.textContent = 'OMS';
+  svg.appendChild(subText);
+}
+
+function renderChartsAndCards(cond) {
+  document.getElementById('activeGroup').textContent = cond.grupo;
+  document.getElementById('activeTitle').textContent = cond.titulo;
+  document.getElementById('activeDesc').textContent = cond.descripcion;
+  document.getElementById('counterLabel').textContent = `${currentIndex + 1} / ${filteredList.length}`;
+
+  const barContainer = document.getElementById('barChartContainer');
+  const methodsGrid = document.getElementById('methodsGrid');
+  barContainer.innerHTML = '';
+  methodsGrid.innerHTML = '';
+
+  let countSafe = 0;      // Cat 1 y 2
+  let countCaution = 0;   // Cat 3
+  let countContra = 0;    // Cat 4
+
+  METODOS.forEach(m => {
+    const rawVal = cond.valores[m.id];
+    const numCat = parseNumericCat(rawVal);
+
+    if (numCat <= 2) countSafe++;
+    else if (numCat === 3) countCaution++;
+    else countContra++;
+
+    const pct = (numCat / 4) * 100;
+    const colorVar = `var(--cat${numCat})`;
+
+    // Fila de gráfica de barras
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-label" title="${m.nombre}">${m.corto}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct}%; background:${colorVar};"></div>
+      </div>
+      <div class="bar-val" style="color:${colorVar};">${rawVal}</div>
+    `;
+    barContainer.appendChild(row);
+
+    // Tarjeta de detalle del método
+    const card = document.createElement('div');
+    card.className = 'method-card';
+    card.style.borderTop = `4px solid ${colorVar}`;
+    card.innerHTML = `
+      <div>
+        <div class="method-header">
+          <div>
+            <div class="method-name">${m.nombre}</div>
+          </div>
+          <span class="score-pill c${numCat}">${rawVal}</span>
+        </div>
+        <div class="method-verdict v-${numCat}" style="margin-top:8px;">
+          ${getCatLabel(numCat)}
+        </div>
+      </div>
+      <div class="method-note">${cond.notas[m.id] || ''}</div>
+    `;
+    methodsGrid.appendChild(card);
+  });
+
+  // Resumen estadístico
+  const summaryStats = document.getElementById('summaryStats');
+  summaryStats.innerHTML = `
+    <div class="stat-box">
+      <div class="stat-num" style="color:var(--cat1);">${countSafe}</div>
+      <div class="stat-lbl">Métodos Seguros (1-2)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" style="color:var(--cat4);">${countCaution + countContra}</div>
+      <div class="stat-lbl">Restringidos (3-4)</div>
+    </div>
+  `;
+}
+
+function renderAll() {
+  const cond = filteredList[currentIndex];
+  drawWheel();
+  renderChartsAndCards(cond);
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  const btn = document.getElementById('themeBtn');
+  btn.textContent = document.body.classList.contains('light') ? '🌙 Modo Oscuro' : '☀️ Modo Claro';
+}
+
+// Inicializar
+populateSelect();
+renderAll();
+</script>
+</body>
+</html>
