@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historybook: Cuando el Mar se Calienta - Escuela Gran Colombia</title>
+    <!-- Tailwind CSS para diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes amigables: Fredoka (títulos) y Nunito (lectura) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================
+           ESTILOS GENERALES Y TIPOGRAFÍA
+           ========================================== */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fefce8 0%, #f0f9ff 50%, #ecfdf5 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        h1, h2, h3, .font-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* ==========================================
+           VISTA PC: LIBRO VIRTUAL 3D (FLIPBOOK)
+           ========================================== */
+        .book-scene {
+            perspective: 2200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            min-height: 540px;
+            padding: 12px 0;
+        }
+
+        .book-3d {
+            position: relative;
+            width: 440px;
+            height: 560px;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Centrado dinámico del lomo según si está en portada, abierto o contraportada */
+        .book-3d.is-open {
+            transform: translateX(220px);
+        }
+        .book-3d.is-closed-back {
+            transform: translateX(440px);
+        }
+
+        .sheet {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1);
+            cursor: pointer;
+        }
+
+        .sheet.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .sheet-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 6px 22px 22px 6px;
+            overflow: hidden;
+            box-shadow: inset -2px 0 6px rgba(15, 23, 42, 0.05), 0 12px 28px rgba(15, 23, 42, 0.14);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 28px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .sheet-front::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 24px;
+            height: 100%;
+            background: linear-gradient(to right, rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0.02) 60%, transparent);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .sheet-back {
+            transform: rotateY(180deg);
+            border-radius: 22px 6px 6px 22px;
+        }
+        .sheet-back::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 24px;
+            height: 100%;
+            background: linear-gradient(to left, rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0.02) 60%, transparent);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Temas de portada, contraportada y hojas */
+        .cover-front {
+            background: linear-gradient(145deg, #0284c7 0%, #0369a1 55%, #075985 100%);
+            color: #ffffff;
+            border: 3px solid #facc15;
+        }
+        .cover-back {
+            background: linear-gradient(145deg, #059669 0%, #0d9488 60%, #0f766e 100%);
+            color: #ffffff;
+            border: 3px solid #fde047;
+        }
+        .paper-page {
+            background: linear-gradient(to bottom, #ffffff 0%, #f8fafc 100%);
+        }
+
+        /* ==========================================
+           VISTA TELÉFONO (1 PÁGINA VERTICAL)
+           ========================================== */
+        #mobile-reader {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .mobile-card-anim {
+            animation: fadeInCard 0.35s ease;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .emoji-float {
+            display: inline-block;
+            animation: gentleFloat 3.2s ease-in-out infinite;
+        }
+
+        /* ==========================================
+           ESTILOS DE IMPRESIÓN LIMPIOS (PDF)
+           ========================================== */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #book-view {
+                display: none !important;
+            }
+            #doc-view {
+                display: block !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .print-break {
+                page-break-inside: avoid;
+            }
+            .feedback-msg, #score-banner {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col items-center">
+
+    <!-- ==========================================
+         BARRA SUPERIOR INSTITUCIONAL Y PESTAÑAS
+         ========================================== -->
+    <header class="w-full max-w-5xl mb-5 flex flex-col lg:flex-row justify-between items-center gap-3 no-print">
+        <div class="bg-white/95 backdrop-blur px-5 py-3 rounded-3xl shadow-sm border border-sky-200 text-center lg:text-left w-full lg:w-auto">
+            <p class="font-title font-bold text-sky-900 text-sm sm:text-base uppercase tracking-wide">
+                Escuela de Educación Básica Fiscal "Gran Colombia"
+            </p>
+            <p class="text-xs font-bold text-slate-600 mt-0.5">
+                Séptimo Año - Paralelo "A" · Jueves, 17 de diciembre de 2026 · Docente: Mg. Jury Navas
+            </p>
+        </div>
+
+        <nav class="flex bg-white/95 backdrop-blur p-1.5 rounded-full shadow-md border border-slate-200 shrink-0">
+            <button id="tab-book" onclick="switchTab('book')"
+                class="px-4 sm:px-5 py-2 rounded-full font-bold text-sm sm:text-base transition-all bg-sky-600 text-white shadow-sm">
+                📖 Libro Interactivo
+            </button>
+            <button id="tab-doc" onclick="switchTab('doc')"
+                class="px-4 sm:px-5 py-2 rounded-full font-bold text-sm sm:text-base transition-all text-slate-600 hover:bg-sky-50">
+                📄 Documento y Preguntas
+            </button>
+        </nav>
+    </header>
+
+    <!-- ==========================================
+         PESTAÑA 1: LIBRO INTERACTIVO
+         ========================================== -->
+    <main id="book-view" class="w-full max-w-5xl flex flex-col items-center">
+
+        <!-- Controles superiores: Indicador + Selector manual PC/Teléfono -->
+        <div class="w-full max-w-3xl mb-3 flex flex-col sm:flex-row justify-between items-center gap-3 px-1">
+            <span id="page-indicator" class="bg-white px-4 py-1.5 rounded-full shadow-sm border border-sky-200 text-xs sm:text-sm font-extrabold text-sky-900">
+                Portada (1 de 6)
+            </span>
+
+            <div class="flex items-center bg-white p-1 rounded-full shadow-md border border-sky-200" role="group" aria-label="Selector de vista">
+                <button id="btn-mode-pc" onclick="setReadingMode('pc')"
+                    class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-sky-50">
+                    💻 Vista PC (Libro 3D)
+                </button>
+                <button id="btn-mode-mobile" onclick="setReadingMode('mobile')"
+                    class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-sky-50">
+                    📱 Vista Teléfono (1 página)
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra de progreso compartida -->
+        <div class="w-full max-w-3xl mb-5 px-1">
+            <div class="w-full h-3 bg-white rounded-full overflow-hidden shadow-inner border border-sky-100">
+                <div id="shared-progress" class="h-full bg-gradient-to-r from-sky-500 via-teal-400 to-emerald-500 rounded-full transition-all duration-500" style="width: 16.6%;"></div>
+            </div>
+        </div>
+
+        <!-- CONTENEDOR 1: VISTA PC (LIBRO 3D FLIPBOOK) -->
+        <div id="desktop-book" style="display: none;" class="w-full justify-center items-center">
+            <div class="book-scene">
+                <div id="book-3d" class="book-3d">
+                    <!-- Se construye dinámicamente desde el arreglo compartido `storyPages` -->
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTENEDOR 2: VISTA TELÉFONO (1 PÁGINA VERTICAL) -->
+        <div id="mobile-reader" style="display: none;" class="w-full">
+            <div id="mobile-card" class="rounded-3xl shadow-xl border-2 border-white overflow-hidden mobile-card-anim">
+                <!-- Se renderiza dinámicamente desde el arreglo compartido `storyPages` -->
+            </div>
+        </div>
+
+        <!-- Botones de navegación compartidos -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+            <button id="btn-prev" onclick="prevPage()"
+                class="px-5 py-3 rounded-2xl font-bold text-slate-700 bg-white border-2 border-slate-200 hover:bg-slate-50 active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed shadow-sm">
+                ⬅️ Anterior
+            </button>
+            <button id="btn-next" onclick="nextPage()"
+                class="px-6 py-3 rounded-2xl font-bold text-white bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 active:scale-95 transition shadow-md">
+                Siguiente ➡️
+            </button>
+        </div>
+    </main>
+
+    <!-- ==========================================
+         PESTAÑA 2: DOCUMENTO Y PREGUNTAS
+         ========================================== -->
+    <section id="doc-view" style="display: none;" class="w-full max-w-4xl bg-white rounded-3xl shadow-xl p-5 sm:p-10 border-2 border-sky-100">
+        <!-- Encabezado institucional limpio -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b-2 border-dashed border-sky-200">
+            <div>
+                <p class="font-title font-bold text-sky-900 text-base sm:text-lg uppercase tracking-wide">
+                    Escuela de Educación Básica Fiscal "Gran Colombia"
+                </p>
+                <p class="text-xs font-bold text-sky-600">Portoviejo, Manabí, Ecuador</p>
+                <h1 class="font-title text-xl sm:text-2xl font-bold text-slate-800 mt-2">
+                    Cuando el Mar se Calienta: El Fenómeno de El Niño en Ecuador y Manabí
+                </h1>
+                <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm font-bold text-slate-600">
+                    <span>🎓 Séptimo Año - Paralelo "A"</span>
+                    <span>📅 Jueves, 17 de diciembre de 2026</span>
+                    <span>👩‍🏫 Docente: Mg. Jury Navas</span>
+                </div>
+            </div>
+            <button onclick="window.print()" class="no-print shrink-0 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md transition flex items-center gap-2 active:scale-95">
+                🖨️ Imprimir / Guardar PDF
+            </button>
+        </div>
+
+        <!-- Lectura completa para repasar y copiar en el cuaderno -->
+        <article class="my-7 bg-sky-50/75 p-5 sm:p-8 rounded-2xl border border-sky-100 space-y-4 text-slate-800 leading-relaxed text-base sm:text-lg print-break">
+            <h2 class="font-title text-xl font-bold text-sky-900">
+                📖 Lectura Completa (Para repasar y copiar en tu cuaderno)
+            </h2>
+            <p>
+                El <strong>Fenómeno de El Niño</strong> ocurre cuando las aguas del océano Pacífico, frente a nuestras costas, se calientan más de lo normal. Este calor hace que el agua se evapore rápido, cambie el clima y traiga lluvias muy intensas. Hace muchos años, los pescadores antiguos lo llamaron <strong>"El Niño"</strong> porque suele aparecer cerca de diciembre y la Navidad.
+            </p>
+            <p>
+                En Ecuador, y especialmente en nuestra provincia de <strong>Manabí</strong>, estas fuertes lluvias generan grandes impactos. El exceso de agua afecta servicios básicos como el agua potable y la luz eléctrica. También daña carreteras, caminos rurales, puentes, cultivos y viviendas ubicadas en zonas bajas.
+            </p>
+            <p>
+                Por esta razón, ante los pronósticos de fuertes lluvias emitidos por el <strong>INAMHI</strong> (Instituto Nacional de Meteorología e Hidrología) para el territorio ecuatoriano, con énfasis en Manabí, el <strong>Ministerio de Educación</strong> dispuso la <strong>no presencialidad de clases el día de hoy</strong>. Esta medida protege la vida y seguridad de los estudiantes mientras continuamos aprendiendo desde casa.
+            </p>
+            <p>
+                En familia podemos cuidarnos siguiendo recomendaciones sencillas: <strong>no cruzar ríos ni calles inundadas</strong>, tener lista una <strong>mochila de emergencia</strong>, escuchar únicamente <strong>información oficial</strong> y seguir estudiando con responsabilidad desde casa. ¡La prevención y la solidaridad nos mantienen seguros!
+            </p>
+        </article>
+
+        <!-- Banner de puntaje -->
+        <div id="score-banner" class="no-print mb-6 bg-gradient-to-r from-sky-600 to-teal-600 text-white p-4 rounded-2xl shadow-md flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span class="font-bold text-sm sm:text-base">🎯 Autoevaluación interactiva (Preguntas 1 a 6)</span>
+            <span id="score-text" class="bg-white/20 px-4 py-1 rounded-full font-title font-bold text-base">Puntaje: 0 / 6</span>
+        </div>
+
+        <!-- Contenedor de 6 preguntas de opción múltiple -->
+        <div id="quiz-container" class="space-y-5"></div>
+
+        <!-- 2 Preguntas finales de análisis y reflexión -->
+        <div class="mt-8 pt-6 border-t-2 border-dashed border-amber-200 space-y-5 print-break">
+            <h3 class="font-title text-xl font-bold text-amber-800">
+                💭 Preguntas de Análisis y Reflexión (Para responder en tu cuaderno)
+            </h3>
+
+            <div class="bg-amber-50 p-5 rounded-2xl border border-amber-200">
+                <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-200/70 px-2.5 py-0.5 rounded-full mb-2">
+                    7. Análisis Familiar y Prevención
+                </span>
+                <p class="font-bold text-slate-800 text-base sm:text-lg">
+                    Si las fuertes lluvias afectan servicios básicos como la luz y el agua potable en tu comunidad, ¿qué objetos incluirías en la mochila de emergencia de tu familia y por qué?
+                </p>
+                <div class="mt-5 h-10 border-b-2 border-dotted border-amber-400"></div>
+                <div class="mt-3 h-10 border-b-2 border-dotted border-amber-400"></div>
+            </div>
+
+            <div class="bg-emerald-50 p-5 rounded-2xl border border-emerald-200">
+                <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-200/70 px-2.5 py-0.5 rounded-full mb-2">
+                    8. Reflexión Ciudadana
+                </span>
+                <p class="font-bold text-slate-800 text-base sm:text-lg">
+                    ¿Por qué crees que escuchar solo información oficial y respetar la no presencialidad de clases ayuda a cuidar tu vida y la de tus compañeros?
+                </p>
+                <div class="mt-5 h-10 border-b-2 border-dotted border-emerald-400"></div>
+                <div class="mt-3 h-10 border-b-2 border-dotted border-emerald-400"></div>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center no-print">
+            <button onclick="switchTab('book')" class="px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-2xl shadow-md transition active:scale-95">
+                📖 Volver al Libro Interactivo
+            </button>
+        </div>
+    </section>
+
+    <footer class="mt-8 text-center text-xs text-slate-600 font-semibold no-print space-y-1">
+        <p>Escuela de Educación Básica Fiscal "Gran Colombia" · Portoviejo, Manabí, Ecuador</p>
+        <p>Séptimo Año - Paralelo "A" · Docente: Mg. Jury Navas · Jueves, 17 de diciembre de 2026</p>
+    </footer>
+
+    <!-- ==========================================
+         LÓGICA JAVASCRIPT (UNIFICADA Y SIN ERRORES)
+         ========================================== -->
+    <script>
+        /* ------------------------------------------
+           ARREGLO COMPARTIDO DE PÁGINAS (0 a 5)
+           ------------------------------------------ */
+        const storyPages = [
+            {
+                id: 0,
+                label: "Portada",
+                badge: "Lectura Comprensiva Multidisciplinaria",
+                badgeClass: "bg-amber-300 text-sky-950",
+                cardBg: "cover-front text-white text-center",
+                emoji: "🌊☀️🌧️",
+                title: "Cuando el Mar se Calienta",
+                subtitle: "El Fenómeno de El Niño en Ecuador y Manabí",
+                isCover: true,
+                text: `
+                    <div class="bg-white/15 rounded-2xl p-4 border border-white/25 text-xs sm:text-sm font-bold space-y-1.5 mt-4">
+                        <p class="text-amber-200 uppercase tracking-wide">Escuela de Educación Básica Fiscal "Gran Colombia"</p>
+                        <p>Portoviejo, Manabí, Ecuador</p>
+                        <p>Séptimo Año - Paralelo "A"</p>
+                        <p>Jueves, 17 de diciembre de 2026</p>
+                        <p class="text-amber-100">Docente: Mg. Jury Navas</p>
+                    </div>
+                `
+            },
+            {
+                id: 1,
+                label: "Página 1",
+                badge: "Página 1 · Ciencias e Historia",
+                badgeClass: "bg-cyan-100 text-cyan-800",
+                cardBg: "paper-page text-slate-800",
+                emoji: "🌊♨️🎄",
+                title: "¿Qué es el Fenómeno de El Niño?",
+                text: "El <strong>Fenómeno de El Niño</strong> ocurre cuando las aguas del océano Pacífico, frente a nuestras costas, se calientan más de lo normal. Este calor cambia el clima y trae lluvias intensas. Los pescadores antiguos lo llamaron así porque suele aparecer cerca de diciembre y la Navidad."
+            },
+            {
+                id: 2,
+                label: "Página 2",
+                badge: "Página 2 · Geografía y Comunidad",
+                badgeClass: "bg-amber-100 text-amber-800",
+                cardBg: "paper-page text-slate-800",
+                emoji: "⛈️🌉🏠",
+                title: "Impacto en Ecuador y Manabí",
+                text: "En Ecuador, y especialmente en <strong>Manabí</strong>, las fuertes lluvias afectan servicios básicos como el agua potable y la luz. También dañan carreteras, caminos rurales, puentes, cultivos y viviendas ubicadas en zonas bajas."
+            },
+            {
+                id: 3,
+                label: "Página 3",
+                badge: "Página 3 · Actualidad Educativa",
+                badgeClass: "bg-indigo-100 text-indigo-800",
+                cardBg: "paper-page text-slate-800",
+                emoji: "📡🏫💻",
+                title: "Decisión del Ministerio e INAMHI",
+                text: "Por los pronósticos de fuertes lluvias del <strong>INAMHI</strong> para el territorio ecuatoriano con énfasis en Manabí, el <strong>Ministerio de Educación</strong> dispuso la <strong>no presencialidad de clases el día de hoy</strong> para proteger la vida y seguridad de los estudiantes."
+            },
+            {
+                id: 4,
+                label: "Página 4",
+                badge: "Página 4 · Prevención en Familia",
+                badgeClass: "bg-emerald-100 text-emerald-800",
+                cardBg: "paper-page text-slate-800",
+                emoji: "🎒📻👨‍👩‍👧",
+                title: "¿Cómo nos cuidamos en familia?",
+                text: "Debemos <strong>no cruzar ríos ni calles inundadas</strong>, tener lista una <strong>mochila de emergencia</strong>, escuchar solo <strong>información oficial</strong> y seguir estudiando con responsabilidad desde casa."
+            },
+            {
+                id: 5,
+                label: "Contraportada",
+                badge: "¡Lectura Completada!",
+                badgeClass: "bg-amber-300 text-teal-950",
+                cardBg: "cover-back text-white text-center",
+                emoji: "🌈🤝",
+                title: "¡Excelente trabajo, Séptimo 'A'!",
+                isBackCover: true,
+                text: "Cuidarnos y prevenir en familia nos convierte en una comunidad más fuerte y solidaria. Ahora repasa la lectura y responde las 8 preguntas en tu cuaderno."
+            }
+        ];
+
+        // Estado compartido: índice exacto de página (0 a 5)
+        let currentPageIndex = 0;
+        // Modo de lectura inicial automático según el ancho de pantalla
+        let readingMode = window.innerWidth < 768 ? 'mobile' : 'pc';
+
+        /* ------------------------------------------
+           CONSTRUCCIÓN DEL LIBRO 3D (VISTA PC)
+           ------------------------------------------ */
+        function buildDesktopBook() {
+            const book = document.getElementById('book-3d');
+            book.innerHTML = '';
+
+            // 3 hojas físicas: Hoja 1 (0/1), Hoja 2 (2/3), Hoja 3 (4/5)
+            for (let s = 0; s < 3; s++) {
+                const frontPage = storyPages[s * 2];
+                const backPage = storyPages[s * 2 + 1];
+
+                const sheet = document.createElement('div');
+                sheet.id = `sheet-${s + 1}`;
+                sheet.className = 'sheet';
+                sheet.style.zIndex = 3 - s;
+                sheet.onclick = () => {
+                    const currentSheet = Math.ceil(currentPageIndex / 2);
+                    if (s + 1 > currentSheet) {
+                        currentPageIndex = Math.min(storyPages.length - 1, (s + 1) * 2 - 1);
+                    } else {
+                        currentPageIndex = Math.max(0, s * 2);
+                    }
+                    updateAllViews();
+                };
+
+                sheet.innerHTML = `
+                    <div class="sheet-face sheet-front ${frontPage.cardBg}">
+                        ${renderBookFaceHTML(frontPage)}
+                    </div>
+                    <div class="sheet-face sheet-back ${backPage.cardBg}">
+                        ${renderBookFaceHTML(backPage)}
+                    </div>
+                `;
+                book.appendChild(sheet);
+            }
+        }
+
+        function renderBookFaceHTML(page) {
+            if (page.isCover) {
+                return `
+                    <div>
+                        <span class="inline-block ${page.badgeClass} text-xs font-extrabold uppercase tracking-wider px-4 py-1 rounded-full shadow-sm">${page.badge}</span>
+                    </div>
+                    <div class="my-auto py-2">
+                        <div class="text-5xl mb-3 emoji-float">${page.emoji}</div>
+                        <h1 class="font-title text-3xl font-bold leading-tight text-white drop-shadow">${page.title}</h1>
+                        <p class="text-base font-bold text-amber-200 mt-1">${page.subtitle}</p>
+                        ${page.text}
+                    </div>
+                    <div class="text-xs font-bold text-sky-100 opacity-90">Haz clic para abrir el libro ➡️</div>
+                `;
+            }
+            if (page.isBackCover) {
+                return `
+                    <div>
+                        <span class="inline-block ${page.badgeClass} text-xs font-extrabold uppercase tracking-wider px-4 py-1 rounded-full">${page.badge}</span>
+                    </div>
+                    <div class="my-auto space-y-4">
+                        <div class="text-5xl emoji-float">${page.emoji}</div>
+                        <h2 class="font-title text-3xl font-bold">${page.title}</h2>
+                        <p class="text-sm text-teal-50 font-semibold leading-relaxed">${page.text}</p>
+                        <button onclick="event.stopPropagation(); switchTab('doc');"
+                            class="mt-2 px-6 py-3 bg-amber-300 hover:bg-amber-400 text-teal-950 font-bold rounded-2xl shadow-lg transition active:scale-95">
+                            📄 Ir a Documento y Preguntas
+                        </button>
+                    </div>
+                    <div class="text-xs font-bold text-teal-100">Escuela Gran Colombia · Mg. Jury Navas</div>
+                `;
+            }
+            return `
+                <div>
+                    <span class="inline-block ${page.badgeClass} text-xs font-extrabold px-3 py-1 rounded-full">${page.badge}</span>
+                    <h2 class="font-title text-2xl font-bold text-sky-900 mt-2.5">${page.title}</h2>
+                </div>
+                <div class="text-6xl text-center my-3 emoji-float">${page.emoji}</div>
+                <p class="text-base leading-relaxed text-slate-700 font-semibold">${page.text}</p>
+                <div class="text-right text-xs font-bold text-slate-400">${page.label}</div>
+            `;
+        }
+
+        /* ------------------------------------------
+           RENDERIZADO DE LA VISTA TELÉFONO
+           ------------------------------------------ */
+        function renderMobileCard() {
+            const page = storyPages[currentPageIndex];
+            const card = document.getElementById('mobile-card');
+            card.className = `rounded-3xl shadow-xl border-2 border-white overflow-hidden p-6 min-h-[430px] flex flex-col justify-between mobile-card-anim ${page.cardBg}`;
+
+            if (page.isCover) {
+                card.innerHTML = `
+                    <div class="text-center">
+                        <span class="inline-block ${page.badgeClass} text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">${page.badge}</span>
+                    </div>
+                    <div class="my-auto py-4 text-center">
+                        <div class="text-5xl mb-3 emoji-float">${page.emoji}</div>
+                        <h1 class="font-title text-3xl font-bold leading-tight text-white">${page.title}</h1>
+                        <p class="text-base font-bold text-amber-200 mt-1">${page.subtitle}</p>
+                        ${page.text}
+                    </div>
+                    <div class="text-center text-xs font-bold text-sky-100">Toca "Siguiente" para leer ➡️</div>
+                `;
+            } else if (page.isBackCover) {
+                card.innerHTML = `
+                    <div class="text-center">
+                        <span class="inline-block ${page.badgeClass} text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">${page.badge}</span>
+                    </div>
+                    <div class="my-auto py-4 text-center space-y-4">
+                        <div class="text-5xl emoji-float">${page.emoji}</div>
+                        <h2 class="font-title text-2xl font-bold">${page.title}</h2>
+                        <p class="text-base text-teal-50 font-semibold leading-relaxed">${page.text}</p>
+                        <button onclick="switchTab('doc')"
+                            class="w-full py-3.5 px-5 bg-amber-300 hover:bg-amber-400 text-teal-950 font-bold rounded-2xl shadow-lg transition active:scale-95">
+                            📄 Ir a Documento y Preguntas
+                        </button>
+                    </div>
+                    <div class="text-center text-xs font-bold text-teal-100">Escuela Gran Colombia · Mg. Jury Navas</div>
+                `;
+            } else {
+                card.innerHTML = `
+                    <div>
+                        <span class="inline-block ${page.badgeClass} text-xs font-extrabold px-3 py-1 rounded-full">${page.badge}</span>
+                        <h2 class="font-title text-2xl font-bold text-sky-900 mt-3">${page.title}</h2>
+                    </div>
+                    <div class="text-6xl text-center my-5 emoji-float">${page.emoji}</div>
+                    <p class="text-lg leading-relaxed text-slate-700 font-semibold">${page.text}</p>
+                    <div class="text-right text-xs font-bold text-slate-400 mt-4">${page.label} de 4</div>
+                `;
+            }
+        }
+
+        /* ------------------------------------------
+           ACTUALIZACIÓN SINCRONIZADA DE AMBAS VISTAS
+           ------------------------------------------ */
+        function setReadingMode(mode) {
+            readingMode = mode;
+            updateAllViews();
+        }
+
+        function updateAllViews() {
+            const pcContainer = document.getElementById('desktop-book');
+            const mobileContainer = document.getElementById('mobile-reader');
+            const btnPc = document.getElementById('btn-mode-pc');
+            const btnMobile = document.getElementById('btn-mode-mobile');
+
+            const activeClass = "px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-sm";
+            const inactiveClass = "px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-sky-50";
+
+            if (readingMode === 'pc') {
+                pcContainer.style.display = 'flex';
+                mobileContainer.style.display = 'none';
+                btnPc.className = activeClass;
+                btnMobile.className = inactiveClass;
+
+                // Actualizar posición de las hojas 3D
+                const book = document.getElementById('book-3d');
+                const currentSheet = Math.ceil(currentPageIndex / 2);
+
+                book.classList.remove('is-open', 'is-closed-back');
+                if (currentSheet === 1 || currentSheet === 2) book.classList.add('is-open');
+                if (currentSheet === 3) book.classList.add('is-closed-back');
+
+                for (let i = 1; i <= 3; i++) {
+                    const sheet = document.getElementById(`sheet-${i}`);
+                    if (i <= currentSheet) {
+                        sheet.classList.add('flipped');
+                        sheet.style.zIndex = i;
+                    } else {
+                        sheet.classList.remove('flipped');
+                        sheet.style.zIndex = 4 - i;
+                    }
+                }
+            } else {
+                // Asegurar visibilidad SIEMPRE en Vista Teléfono
+                pcContainer.style.display = 'none';
+                mobileContainer.style.display = 'block';
+                btnMobile.className = activeClass;
+                btnPc.className = inactiveClass;
+                renderMobileCard();
+            }
+
+            // Actualizar indicador y barra de progreso compartidos
+            const totalPages = storyPages.length;
+            const currentLabel = storyPages[currentPageIndex].label;
+            document.getElementById('page-indicator').textContent = `${currentLabel} (${currentPageIndex + 1} de ${totalPages})`;
+            document.getElementById('shared-progress').style.width = `${((currentPageIndex + 1) / totalPages) * 100}%`;
+
+            // Actualizar botones Anterior / Siguiente
+            document.getElementById('btn-prev').disabled = currentPageIndex === 0;
+            document.getElementById('btn-next').textContent = currentPageIndex === totalPages - 1 ? "Ir a Preguntas 📄" : "Siguiente ➡️";
+        }
+
+        function prevPage() {
+            if (currentPageIndex > 0) {
+                currentPageIndex--;
+                updateAllViews();
+            }
+        }
+
+        function nextPage() {
+            if (currentPageIndex < storyPages.length - 1) {
+                currentPageIndex++;
+                updateAllViews();
+            } else {
+                switchTab('doc');
+            }
+        }
+
+        /* ------------------------------------------
+           CAMBIO DE PESTAÑAS (LIBRO / DOCUMENTO)
+           ------------------------------------------ */
+        function switchTab(tab) {
+            const bookView = document.getElementById('book-view');
+            const docView = document.getElementById('doc-view');
+            const tabBook = document.getElementById('tab-book');
+            const tabDoc = document.getElementById('tab-doc');
+
+            if (tab === 'book') {
+                bookView.style.display = 'flex';
+                docView.style.display = 'none';
+                tabBook.className = "px-4 sm:px-5 py-2 rounded-full font-bold text-sm sm:text-base transition-all bg-sky-600 text-white shadow-sm";
+                tabDoc.className = "px-4 sm:px-5 py-2 rounded-full font-bold text-sm sm:text-base transition-all text-slate-600 hover:bg-sky-50";
+                updateAllViews();
+            } else {
+                bookView.style.display = 'none';
+                docView.style.display = 'block';
+                tabDoc.className = "px-4 sm:px-5 py-2 rounded-full font-bold text-sm sm:text-base transition-all bg-sky-600 text-white shadow-sm";
+                tabBook.className = "px-4 sm:px-5 py-2 rounded-full font-bold text-sm sm:text-base transition-all text-slate-600 hover:bg-sky-50";
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        /* ------------------------------------------
+           PREGUNTAS INTERACTIVAS (1 a 6)
+           ------------------------------------------ */
+        const quizQuestions = [
+            {
+                id: 1,
+                area: "Ciencias Naturales",
+                color: "bg-cyan-100 text-cyan-800",
+                q: "¿Qué provoca el Fenómeno de El Niño en el océano Pacífico?",
+                options: [
+                    "Las aguas del océano se calientan más de lo normal, cambian el clima y traen lluvias intensas.",
+                    "El mar se congela durante todo el mes de diciembre.",
+                    "Desaparecen todas las nubes de la costa ecuatoriana."
+                ],
+                correct: 0
+            },
+            {
+                id: 2,
+                area: "Estudios Sociales",
+                color: "bg-amber-100 text-amber-800",
+                q: "¿Por qué los pescadores antiguos lo llamaron 'El Niño'?",
+                options: [
+                    "Porque solo afectaba a las escuelas pequeñas.",
+                    "Porque suele aparecer cerca de diciembre y la Navidad.",
+                    "Porque ocurrió en un parque infantil."
+                ],
+                correct: 1
+            },
+            {
+                id: 3,
+                area: "Estudios Sociales",
+                color: "bg-orange-100 text-orange-800",
+                q: "Según la lectura, ¿qué servicios básicos y lugares resultan afectados en Manabí por las lluvias?",
+                options: [
+                    "Únicamente las canchas de fútbol.",
+                    "Agua potable, luz eléctrica, carreteras, caminos rurales, puentes, cultivos y viviendas.",
+                    "Solo los edificios en la nieve."
+                ],
+                correct: 1
+            },
+            {
+                id: 4,
+                area: "Lengua y Literatura",
+                color: "bg-sky-100 text-sky-800",
+                q: "¿Qué institución emite los pronósticos de fuertes lluvias en el territorio ecuatoriano?",
+                options: [
+                    "El INAMHI (Instituto Nacional de Meteorología e Hidrología).",
+                    "La Federación de Deportes.",
+                    "El correo postal."
+                ],
+                correct: 0
+            },
+            {
+                id: 5,
+                area: "Educación Ciudadana",
+                color: "bg-indigo-100 text-indigo-800",
+                q: "¿Qué dispuso el Ministerio de Educación el día de hoy ante los pronósticos de lluvias?",
+                options: [
+                    "Realizar un paseo por la playa.",
+                    "La no presencialidad de clases para proteger la vida y seguridad de los estudiantes.",
+                    "Quedarse en el patio durante la tormenta."
+                ],
+                correct: 1
+            },
+            {
+                id: 6,
+                area: "Educación Ciudadana",
+                color: "bg-emerald-100 text-emerald-800",
+                q: "¿Cuál de estas acciones nos ayuda a cuidarnos en familia durante las lluvias intensas?",
+                options: [
+                    "Cruzar ríos crecidos para llegar más rápido.",
+                    "No escuchar ninguna alerta de las autoridades.",
+                    "No cruzar calles inundadas, tener mochila de emergencia y escuchar información oficial."
+                ],
+                correct: 2
+            }
+        ];
+
+        const userScore = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            const letters = ['a', 'b', 'c'];
+            container.innerHTML = quizQuestions.map(item => `
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 print-break">
+                    <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 ${item.color}">
+                        ${item.id}. ${item.area}
+                    </span>
+                    <p class="font-bold text-slate-800 text-base sm:text-lg mb-3">${item.q}</p>
+                    <div class="space-y-2">
+                        ${item.options.map((opt, idx) => `
+                            <button onclick="checkAnswer(${item.id}, ${idx}, ${item.correct}, this)"
+                                class="w-full text-left p-3 rounded-xl bg-white border-2 border-slate-200 hover:border-sky-400 transition font-semibold text-slate-700 flex items-center gap-3 opt-btn-${item.id}">
+                                <span class="w-7 h-7 shrink-0 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center text-sm">${letters[idx]}</span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="fb-${item.id}" class="feedback-msg mt-3 text-sm font-bold hidden"></div>
+                </div>
+            `).join('');
+        }
+
+        function checkAnswer(qId, selectedIdx, correctIdx, btn) {
+            const allBtns = document.querySelectorAll(`.opt-btn-${qId}`);
+            const fb = document.getElementById(`fb-${qId}`);
+
+            allBtns.forEach(b => b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50'));
+            fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-600');
+
+            if (selectedIdx === correctIdx) {
+                btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                fb.classList.add('text-emerald-700');
+                fb.innerHTML = "✅ ¡Excelente! Respuesta correcta.";
+                userScore[qId] = 1;
+            } else {
+                btn.classList.add('border-rose-400', 'bg-rose-50');
+                fb.classList.add('text-rose-600');
+                fb.innerHTML = "💡 Inténtalo de nuevo. Puedes repasar en la lectura.";
+                userScore[qId] = 0;
+            }
+
+            const total = Object.values(userScore).reduce((a, b) => a + b, 0);
+            document.getElementById('score-text').textContent = `Puntaje: ${total} / 6`;
+        }
+
+        /* ------------------------------------------
+           INICIALIZACIÓN SEGURA
+           ------------------------------------------ */
+        window.onload = function() {
+            buildDesktopBook();
+            renderQuiz();
+            readingMode = window.innerWidth < 768 ? 'mobile' : 'pc';
+            updateAllViews();
+        };
+    </script>
+</body>
+</html>
