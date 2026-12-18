@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Centro de Repaso Interactivo • 7mo Año A</title>
+  <!-- Google Fonts opcionales con fallback a fuentes del sistema tipo Apple -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ================================
+       VARIABLES Y ESTÉTICA TIPO APPLE
+       ================================ */
+    :root {
+      --bg: #f5f5f7;
+      --bg-elevated: rgba(255, 255, 255, 0.82);
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --border: rgba(0, 0, 0, 0.08);
+      --blue: #0071e3;
+      --blue-soft: #e8f2ff;
+      --indigo: #5856d6;
+      --indigo-soft: #efeffe;
+      --emerald: #10b981;
+      --emerald-soft: #e6f9f2;
+      --orange: #f97316;
+      --orange-soft: #fff2e6;
+      --rose: #ef4444;
+      --rose-soft: #feecec;
+      --gold: #d4a017;
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.09);
+      --transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 5%, rgba(0, 113, 227, 0.09), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(88, 86, 214, 0.09), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.07), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ================================
+       CANVAS DE CONFETI
+       ================================ */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ================================
+       CONTENEDOR PRINCIPAL
+       ================================ */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ================================
+       BARRA SUPERIOR GLASSMORPHISM
+       ================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(245, 245, 247, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 1rem;
+      box-shadow: 0 6px 14px rgba(0, 113, 227, 0.25);
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .pill-link:hover {
+      color: var(--text);
+      background: #fff;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pill-link.primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(0, 113, 227, 0.26);
+    }
+
+    .pill-link.primary:hover {
+      background: #0077ed;
+    }
+
+    /* ================================
+       HERO MINIMALISTA
+       ================================ */
+    .hero {
+      text-align: center;
+      padding: 64px 0 42px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 113, 227, 0.16);
+      color: var(--blue);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #1d1d1f 0%, #3a3a44 48%, var(--blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 0 auto 28px;
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      padding: 13px 22px;
+      border-radius: var(--radius-pill);
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(0, 113, 227, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(0, 113, 227, 0.34);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-emerald:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(16, 185, 129, 0.36);
+    }
+
+    /* ================================
+       SECCIONES GENERALES
+       ================================ */
+    section {
+      padding: 36px 0 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .section-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+    }
+
+    .icon-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .icon-blue { background: var(--blue-soft); color: var(--blue); }
+    .icon-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .icon-orange { background: var(--orange-soft); color: var(--orange); }
+
+    .section-header h2 {
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+    }
+
+    /* ================================
+       TARJETAS ESTILO APPLE
+       ================================ */
+    .card {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 12px;
+    }
+
+    .tag-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); }
+    .tag-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .tag-orange { background: var(--orange-soft); color: var(--orange); }
+
+    .card h3 {
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .concept-text {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+
+    /* ================================
+       TABLA DE PRONOMBRES POSESIVOS
+       ================================ */
+    .pronoun-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8f9fc;
+      font-weight: 700;
+      color: var(--indigo);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td:first-child {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* ================================
+       CHIPS DE PRONOMBRES RELATIVOS
+       ================================ */
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .chip {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+
+    .chip:hover {
+      transform: scale(1.05);
+    }
+
+    .chip-blue { background: var(--blue-soft); color: var(--blue); }
+    .chip-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .chip-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .chip-orange { background: var(--orange-soft); color: var(--orange); }
+
+    .example-box {
+      background: linear-gradient(135deg, #f8faff, #f1f4ff);
+      border: 1px solid rgba(88, 86, 214, 0.18);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      font-size: 1rem;
+    }
+
+    .example-box strong.highlight {
+      background: var(--indigo);
+      color: #fff;
+      padding: 2px 9px;
+      border-radius: 8px;
+    }
+
+    /* ================================
+       SUBSECCIONES DE MATEMÁTICAS
+       ================================ */
+    .math-block {
+      margin-bottom: 22px;
+    }
+
+    .sub-title {
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: var(--transition);
+    }
+
+    .mini-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .svg-box {
+      background: #f8fafc;
+      border-radius: 14px;
+      height: 110px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .mini-card h4 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mini-card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .symbol-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      width: fit-content;
+    }
+
+    /* Cálculo mental pasos */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .step-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .step-item .from {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+    }
+
+    .step-item .arrow {
+      color: var(--orange);
+      font-size: 1.1rem;
+      margin: 2px 0;
+    }
+
+    .step-item .to {
+      font-size: 1.45rem;
+      color: var(--emerald);
+    }
+
+    .sum-banner {
+      background: linear-gradient(135deg, var(--emerald-soft), #eefbf5);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      text-align: center;
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #065f46;
+    }
+
+    /* ================================
+       EL QUEST DEL CONOCIMIENTO
+       ================================ */
+    .quest-shell {
+      background: #fff;
+      border-radius: var(--radius-xl);
+      padding: 30px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .quest-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .quest-meta {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .streak-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--orange-soft);
+      color: #c2410c;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #eceef3;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--blue), var(--indigo), var(--emerald));
+      border-radius: var(--radius-pill);
+      transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .question-subject {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-size: clamp(1.18rem, 2.5vw, 1.48rem);
+      font-weight: 700;
+      margin-bottom: 20px;
+      line-height: 1.35;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid #e6e8ee;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: var(--transition);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      transform: translateX(3px);
+    }
+
+    .option-btn .letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: #f1f3f8;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: #065f46;
+    }
+
+    .option-btn.correct .letter {
+      background: var(--emerald);
+      color: #fff;
+    }
+
+    .option-btn.incorrect {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: #991b1b;
+    }
+
+    .option-btn.incorrect .letter {
+      background: var(--rose);
+      color: #fff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .feedback-box {
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .feedback-box.ok {
+      background: var(--emerald-soft);
+      color: #065f46;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .feedback-box.no {
+      background: var(--rose-soft);
+      color: #991b1b;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .quest-footer {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ================================
+       RESULTADOS Y FORMULARIO NOMBRE
+       ================================ */
+    .result-panel {
+      display: none;
+      text-align: center;
+      animation: fadeUp 0.4s ease;
+    }
+
+    .result-panel.show {
+      display: block;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-size: 2.1rem;
+      font-weight: 800;
+      box-shadow: 0 16px 36px rgba(0, 113, 227, 0.32);
+    }
+
+    .name-form {
+      max-width: 480px;
+      margin: 22px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid #e2e5ec;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .name-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.12);
+    }
+
+    /* ================================
+       CERTIFICADO OFICIAL
+       ================================ */
+    .certificate-wrapper {
+      display: none;
+      margin-top: 32px;
+      animation: fadeUp 0.45s ease;
+    }
+
+    .certificate-wrapper.show {
+      display: block;
+    }
+
+    .certificate {
+      position: relative;
+      background:
+        radial-gradient(circle at top left, rgba(0, 113, 227, 0.06), transparent 40%),
+        radial-gradient(circle at bottom right, rgba(212, 160, 23, 0.08), transparent 40%),
+        #ffffff;
+      border: 8px solid #1e3a8a;
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: var(--shadow-lg);
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .certificate-inner {
+      border: 2.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 40px 32px;
+      text-align: center;
+      position: relative;
+    }
+
+    .cert-medal {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 14px;
+    }
+
+    .cert-school {
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-size: clamp(1.2rem, 3vw, 1.7rem);
+      font-weight: 800;
+      color: #1e3a8a;
+      letter-spacing: 0.06em;
+    }
+
+    .cert-grade {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .cert-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      font-weight: 700;
+      color: #1d1d1f;
+      margin-bottom: 10px;
+    }
+
+    .cert-label {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .cert-name {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+      color: var(--blue);
+      border-bottom: 2px solid rgba(212, 160, 23, 0.55);
+      display: inline-block;
+      padding: 0 24px 6px;
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+
+    .cert-body {
+      max-width: 640px;
+      margin: 0 auto 22px;
+      font-size: clamp(0.95rem, 2vw, 1.08rem);
+      color: #374151;
+      line-height: 1.6;
+    }
+
+    .cert-meta-row {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .cert-meta-pill {
+      background: #f0f5ff;
+      border: 1px solid rgba(30, 58, 138, 0.15);
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+    }
+
+    .cert-signature {
+      margin-top: 12px;
+      display: inline-block;
+      padding-top: 10px;
+      border-top: 2px solid #1d1d1f;
+      min-width: 240px;
+    }
+
+    .cert-signature strong {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .cert-signature span {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    .cert-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    /* ================================
+       FOOTER
+       ================================ */
+    footer {
+      text-align: center;
+      padding: 40px 20px 56px;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    /* ================================
+       ANIMACIONES
+       ================================ */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ================================
+       RESPONSIVE
+       ================================ */
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 42px 0 28px; }
+      .card { padding: 20px; }
+      .quest-shell { padding: 20px; }
+      .grid-4, .grid-3, .steps-grid { grid-template-columns: 1fr; }
+      .certificate-inner { padding: 26px 18px; }
+      .topbar-inner { justify-content: center; }
+    }
+
+    /* ================================
+       ESTILOS DE IMPRESIÓN (SOLO CERTIFICADO)
+       ================================ */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 10mm;
+      }
+
+      body {
+        background: #fff !important;
+      }
+
+      body * {
+        visibility: hidden;
+      }
+
+      #certificate-to-print,
+      #certificate-to-print * {
+        visibility: visible;
+      }
+
+      #certificate-to-print {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 100%;
+        max-width: 100%;
+        box-shadow: none !important;
+        border-radius: 18px;
+      }
+
+      .cert-actions,
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas para el confeti al completar el Quest -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Barra de navegación superior -->
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <a href="#inicio" class="brand">
+        <span class="brand-dot">🎓</span>
+        <span>Gran Colombia • 7mo A</span>
+      </a>
+      <nav class="nav-pills" aria-label="Navegación principal">
+        <a href="#lengua" class="pill-link">📚 Lengua</a>
+        <a href="#matematicas" class="pill-link">📐 Matemáticas</a>
+        <a href="#quest" class="pill-link primary">⚡ ¡Ir al Quest!</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. HERO MINIMALISTA -->
+    <section id="inicio" class="hero no-print">
+      <div class="hero-badge">🏫 Escuela Gran Colombia • 7mo Año A</div>
+      <h1>Centro de Repaso Interactivo</h1>
+      <p>
+        Prepárate a tu ritmo desde casa, supera el desafío de 10 preguntas y obtén tu certificado oficial.
+      </p>
+      <div class="hero-actions">
+        <a href="#lengua" class="btn btn-secondary">📚 Lengua y Literatura</a>
+        <a href="#matematicas" class="btn btn-secondary">📐 Matemáticas</a>
+        <a href="#quest" class="btn btn-primary">🚀 ¡Ir al Quest!</a>
+      </div>
+    </section>
+
+    <!-- 2. SECCIÓN 1: LENGUA Y LITERATURA -->
+    <section id="lengua" class="no-print">
+      <div class="section-header">
+        <div class="section-icon icon-indigo">📚</div>
+        <div>
+          <h2>Lengua y Literatura</h2>
+          <p>Repasa los pronombres posesivos y relativos de forma clara y visual.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Tarjeta 1: Pronombres Posesivos -->
+        <article class="card">
+          <span class="card-tag tag-indigo">Subtema 1</span>
+          <h3>Pronombres Posesivos</h3>
+          <p class="concept-text">
+            Son palabras que se utilizan en lugar del nombre para mostrar la posesión de un objeto por un sujeto determinado.
+            No tienen significado por sí mismos, dependen de la relación en la oración y varían según <strong>persona, género y número</strong>.
+          </p>
+          <div class="pronoun-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Persona</th>
+                  <th>Formas en español</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1ra singular</td>
+                  <td>mí, mío, mía; mis, míos, mías</td>
+                </tr>
+                <tr>
+                  <td>2da singular</td>
+                  <td>tú, tuyo, tuya; tus, tuyos, tuyas</td>
+                </tr>
+                <tr>
+                  <td>3ra singular</td>
+                  <td>su, suyo, suya; sus, suyos, suyas</td>
+                </tr>
+                <tr>
+                  <td>1ra plural</td>
+                  <td>nuestro, nuestros; nuestra, nuestras</td>
+                </tr>
+                <tr>
+                  <td>2da plural</td>
+                  <td>vuestro, vuestros; vuestra, vuestras</td>
+                </tr>
+                <tr>
+                  <td>3ra plural</td>
+                  <td>su, suyo, suya; sus, suyos, suyas</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Tarjeta 2: Pronombres Relativos -->
+        <article class="card">
+          <span class="card-tag tag-blue">Subtema 2</span>
+          <h3>Pronombres Relativos</h3>
+          <p class="concept-text">
+            Se utilizan para aludir a un sujeto ya mencionado previamente en la oración (un <strong>referente anterior</strong>) y así evitar repetirlo.
+          </p>
+          <div class="chips-grid" aria-label="Lista de pronombres relativos">
+            <span class="chip chip-blue">el que</span>
+            <span class="chip chip-indigo">los que</span>
+            <span class="chip chip-emerald">la que</span>
+            <span class="chip chip-orange">las que</span>
+            <span class="chip chip-indigo">que</span>
+            <span class="chip chip-blue">el cual</span>
+            <span class="chip chip-emerald">los cuales</span>
+            <span class="chip chip-orange">la cual</span>
+            <span class="chip chip-blue">las cuales</span>
+            <span class="chip chip-indigo">lo cual</span>
+            <span class="chip chip-emerald">cuyo</span>
+            <span class="chip chip-orange">cuyos</span>
+            <span class="chip chip-blue">cuya</span>
+            <span class="chip chip-indigo">cuyas</span>
+            <span class="chip chip-emerald">donde</span>
+            <span class="chip chip-orange">lo que</span>
+            <span class="chip chip-blue">quienes</span>
+            <span class="chip chip-indigo">quien</span>
+          </div>
+          <div class="example-box">
+            <strong>✨ Ejemplo destacado:</strong><br />
+            <em>“La señora <strong class="highlight">que</strong> me saludó es mi profesora.”</em>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. SECCIÓN 2: MATEMÁTICAS -->
+    <section id="matematicas" class="no-print">
+      <div class="section-header">
+        <div class="section-icon icon-blue">📐</div>
+        <div>
+          <h2>Matemáticas</h2>
+          <p>Geometría, tipos de rectas, cálculo mental y tablas de frecuencia con gráficos claros.</p>
+        </div>
+      </div>
+
+      <!-- Subsección 2.1: Elementos de la Geometría -->
+      <div class="card math-block">
+        <div class="sub-title">🔹 Elementos de la Geometría</div>
+        <div class="grid-4">
+          <!-- Punto -->
+          <div class="mini-card">
+            <div class="svg-box">
+              <svg width="140" height="80" viewBox="0 0 140 80" aria-label="Punto M">
+                <circle cx="70" cy="40" r="7" fill="#0071e3" />
+                <circle cx="70" cy="40" r="14" fill="rgba(0,113,227,0.16)" />
+                <text x="86" y="34" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#1d1d1f">M</text>
+              </svg>
+            </div>
+            <span class="symbol-pill">Punto M</span>
+            <h4>Punto</h4>
+            <p>No tiene dimensión ni medida, se denota con letra mayúscula. Por un punto pasan infinitas rectas.</p>
+          </div>
+
+          <!-- Recta -->
+          <div class="mini-card">
+            <div class="svg-box">
+              <svg width="160" height="80" viewBox="0 0 160 80" aria-label="Recta NR o t">
+                <defs>
+                  <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse">
+                    <path d="M 0 0 L 8 4 L 0 8 z" fill="#5856d6" />
+                  </marker>
+                </defs>
+                <line x1="20" y1="44" x2="140" y2="44" stroke="#5856d6" stroke-width="3.5" marker-start="url(#arrowBlue)" marker-end="url(#arrowBlue)" />
+                <circle cx="52" cy="44" r="5" fill="#1d1d1f" />
+                <circle cx="108" cy="44" r="5" fill="#1d1d1f" />
+                <text x="46" y="32" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1d1d1f">N</text>
+                <text x="103" y="32" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1d1d1f">R</text>
+                <text x="77" y="66" font-family="Inter, sans-serif" font-size="13" font-style="italic" font-weight="700" fill="#5856d6">t</text>
+              </svg>
+            </div>
+            <span class="symbol-pill">NR o t</span>
+            <h4>Recta</h4>
+            <p>Tiene infinitos puntos y se extiende infinitamente en sentidos opuestos. Se nombra con dos puntos o una letra minúscula.</p>
+          </div>
+
+          <!-- Segmento -->
+          <div class="mini-card">
+            <div class="svg-box">
+              <svg width="160" height="80" viewBox="0 0 160 80" aria-label="Segmento LK">
+                <line x1="36" y1="44" x2="124" y2="44" stroke="#10b981" stroke-width="4" stroke-linecap="round" />
+                <circle cx="36" cy="44" r="6" fill="#065f46" />
+                <circle cx="124" cy="44" r="6" fill="#065f46" />
+                <text x="31" y="30" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#1d1d1f">L</text>
+                <text x="118" y="30" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#1d1d1f">K</text>
+              </svg>
+            </div>
+            <span class="symbol-pill">Segmento LK</span>
+            <h4>Segmento</h4>
+            <p>Trozo de recta limitado por dos puntos llamados extremos.</p>
+          </div>
+
+          <!-- Semirrecta o rayo -->
+          <div class="mini-card">
+            <div class="svg-box">
+              <svg width="160" height="80" viewBox="0 0 160 80" aria-label="Semirrecta o rayo FD">
+                <defs>
+                  <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+                    <path d="M 0 0 L 8 4 L 0 8 z" fill="#f97316" />
+                  </marker>
+                </defs>
+                <line x1="34" y1="44" x2="136" y2="44" stroke="#f97316" stroke-width="3.5" marker-end="url(#arrowOrange)" />
+                <circle cx="34" cy="44" r="6" fill="#c2410c" />
+                <circle cx="94" cy="44" r="4.5" fill="#1d1d1f" />
+                <text x="29" y="30" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#1d1d1f">F</text>
+                <text x="89" y="30" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#1d1d1f">D</text>
+              </svg>
+            </div>
+            <span class="symbol-pill">Rayo FD</span>
+            <h4>Semirrecta o rayo</h4>
+            <p>Se extiende en un solo sentido desde su punto de origen.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subsección 2.2: Tipos de Rectas -->
+      <div class="card math-block">
+        <div class="sub-title">🔸 Tipos de Rectas</div>
+        <div class="grid-3">
+          <!-- Paralelas -->
+          <div class="mini-card">
+            <div class="svg-box">
+              <svg width="160" height="84" viewBox="0 0 160 84" aria-label="Rectas paralelas">
+                <line x1="22" y1="30" x2="138" y2="30" stroke="#0071e3" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="22" y1="56" x2="138" y2="56" stroke="#0071e3" stroke-width="3.5" stroke-linecap="round" />
+                <text x="142" y="34" font-family="Inter, sans-serif" font-size="13" font-style="italic" font-weight="700" fill="#0071e3">m</text>
+                <text x="142" y="60" font-family="Inter, sans-serif" font-size="13" font-style="italic" font-weight="700" fill="#0071e3">n</text>
+              </svg>
+            </div>
+            <span class="symbol-pill">m || n &nbsp;•&nbsp; a || b</span>
+            <h4>Rectas paralelas</h4>
+            <p>Nunca se encuentran ni se tocan, aunque se prolonguen al infinito.</p>
+          </div>
+
+          <!-- Secantes oblicuas -->
+          <div class="mini-card">
+            <div class="svg-box">
+              <svg width="160" height="84" viewBox="0 0 160 84" aria-label="Rectas secantes oblicuas">
+                <line x1="28" y1="64" x2="132" y2="20" stroke="#f97316" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="28" y1="34" x2="132" y2="56" stroke="#5856d6" stroke-width="3.5" stroke-linecap="round" />
+                <text x="135" y="24" font-family="Inter, sans-serif" font-size="13" font-style="italic" font-weight="700" fill="#f97316">x</text>
+                <text x="135" y="60" font-family="Inter, sans-serif" font-size="13" font-style="italic" font-weight="700" fill="#5856d6">y</text>
+              </svg>
+            </div>
+            <span class="symbol-pill">x ∠ y</span>
+            <h4>Secantes oblicuas</h4>
+            <p>Se cortan formando ángulos que <strong>NO</strong> son rectos.</p>
+          </div>
+
+          <!-- Secantes perpendiculares -->
+          <div class="mini-card">
+            <div class="svg-box">
+              <svg width="160" height="84" viewBox="0 0 160 84" aria-label="Rectas secantes perpendiculares">
+                <line x1="80" y1="14" x2="80" y2="72" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="30" y1="44" x2="130" y2="44" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" />
+                <rect x="80" y="32" width="12" height="12" fill="rgba(16,185,129,0.2)" stroke="#065f46" stroke-width="1.8" />
+                <text x="86" y="20" font-family="Inter, sans-serif" font-size="13" font-style="italic" font-weight="700" fill="#065f46">p</text>
+                <text x="134" y="48" font-family="Inter, sans-serif" font-size="13" font-style="italic" font-weight="700" fill="#065f46">q</text>
+              </svg>
+            </div>
+            <span class="symbol-pill">p ⊥ q</span>
+            <h4>Secantes perpendiculares</h4>
+            <p>Se cortan formando ángulos rectos (90°).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subsección 2.3 y 2.4: Cálculo Mental y Frecuencias -->
+      <div class="grid-2">
+        <!-- Cálculo mental -->
+        <div class="card">
+          <span class="card-tag tag-orange">Cálculo Mental</span>
+          <h3>Aproximación de decimales</h3>
+          <p class="concept-text">
+            <strong>Regla práctica:</strong> Redondear cada sumando antes de sumar para calcular rápido en la mente.
+            Ejemplo: <code>3,02 + 1,96 + 1,47 + 1,53</code>
+          </p>
+          <div class="steps-grid">
+            <div class="step-item">
+              <div class="from">3,02</div>
+              <div class="arrow">≈</div>
+              <div class="to">3</div>
+            </div>
+            <div class="step-item">
+              <div class="from">1,96</div>
+              <div class="arrow">≈</div>
+              <div class="to">2</div>
+            </div>
+            <div class="step-item">
+              <div class="from">1,47</div>
+              <div class="arrow">≈</div>
+              <div class="to">1,5</div>
+            </div>
+            <div class="step-item">
+              <div class="from">1,53</div>
+              <div class="arrow">≈</div>
+              <div class="to">1,5</div>
+            </div>
+          </div>
+          <div class="sum-banner">
+            3 + 2 + 1,5 + 1,5 = 8
+          </div>
+        </div>
+
+        <!-- Tablas de Frecuencia -->
+        <div class="card">
+          <span class="card-tag tag-emerald">Estadística</span>
+          <h3>Tablas de Frecuencia</h3>
+          <div class="grid-3" style="grid-template-columns: 1fr; gap: 12px; margin-top: 12px;">
+            <div class="mini-card">
+              <h4>📊 Frecuencia absoluta</h4>
+              <p>Número de veces que un dato se repite dentro del conjunto.</p>
+            </div>
+            <div class="mini-card">
+              <h4>➕ Frecuencia acumulada</h4>
+              <p>Suma o total acumulado de todas las frecuencias absolutas hasta el total del conjunto.</p>
+            </div>
+            <div class="mini-card">
+              <h4>🧮 Frecuencia relativa</h4>
+              <p>Qué parte de la muestra corresponde al dato (frecuencia absoluta ÷ total de datos). Se expresa como fracción, decimal o porcentaje.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SECCIÓN 3: EL QUEST DEL CONOCIMIENTO -->
+    <section id="quest">
+      <div class="section-header no-print">
+        <div class="section-icon icon-orange">⚡</div>
+        <div>
+          <h2>¡El Quest del Conocimiento!</h2>
+          <p>Responde las 10 preguntas y desbloquea tu certificado oficial.</p>
+        </div>
+      </div>
+
+      <div class="quest-shell">
+        <!-- Vista activa del Quiz -->
+        <div id="quiz-active" class="no-print">
+          <div class="quest-top">
+            <div class="quest-meta" id="question-counter">Pregunta 1 de 10</div>
+            <div class="streak-badge" id="streak-badge">⭐ Puntos: 0 &nbsp;|&nbsp; 🔥 Racha: 0</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <span class="question-subject tag-indigo" id="question-subject">Lengua y Literatura</span>
+          <div class="question-text" id="question-text">Cargando pregunta...</div>
+
+          <div class="options-list" id="options-list"></div>
+
+          <div class="feedback-box" id="feedback-box"></div>
+
+          <div class="quest-footer">
+            <button type="button" class="btn btn-primary" id="next-btn" style="display: none;">
+              Siguiente pregunta →
+            </button>
+          </div>
+        </div>
+
+        <!-- Vista de resultados y formulario del certificado -->
+        <div id="result-panel" class="result-panel no-print">
+          <div class="score-circle" id="score-circle">0/10</div>
+          <h3 id="result-title" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.7rem; margin-bottom: 8px;">
+            ¡Felicitaciones!
+          </h3>
+          <p id="result-subtitle" style="color: var(--text-secondary); max-width: 520px; margin: 0 auto;">
+            Has completado el desafío de repaso de Lengua y Literatura y Matemáticas.
+          </p>
+
+          <form id="cert-form" class="name-form">
+            <label for="student-name" style="font-weight: 700; font-size: 0.95rem;">
+              Escribe tu nombre y apellido completo para generar tu certificado:
+            </label>
+            <input
+              type="text"
+              id="student-name"
+              class="name-input"
+              placeholder="Ej: Valentina Paredes"
+              required
+              minlength="3"
+            />
+            <button type="submit" class="btn btn-emerald">
+              ✨ Reclamar mi Certificado
+            </button>
+          </form>
+        </div>
+
+        <!-- 5. CERTIFICADO OFICIAL -->
+        <div id="certificate-wrapper" class="certificate-wrapper">
+          <div id="certificate-to-print" class="certificate">
+            <div class="certificate-inner">
+              <!-- Medalla / Insignia SVG -->
+              <svg class="cert-medal" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" fill="#fef3c7" stroke="#d4a017" stroke-width="5" />
+                <circle cx="50" cy="50" r="34" fill="#1e3a8a" />
+                <path
+                  d="M50 26 L56 41 L72 42 L60 52 L64 68 L50 59 L36 68 L40 52 L28 42 L44 41 Z"
+                  fill="#fbbf24"
+                />
+              </svg>
+
+              <div class="cert-school">ESCUELA GRAN COLOMBIA</div>
+              <div class="cert-grade">7mo Año de EGB — Paralelo "A"</div>
+              <div class="cert-title">CERTIFICADO DE RECONOCIMIENTO</div>
+              <div class="cert-label">Otorgado a:</div>
+              <div class="cert-name" id="cert-student-name">Estudiante</div>
+
+              <p class="cert-body">
+                “Por haber completado con éxito el desafío interactivo de Lengua y Literatura y Matemáticas, y por seguir aprendiendo con entusiasmo desde casa durante la emergencia por el fenómeno de El Niño.”
+              </p>
+
+              <div class="cert-meta-row">
+                <div class="cert-meta-pill">🏆 Puntaje obtenido: <span id="cert-score">10/10</span></div>
+                <div class="cert-meta-pill">📅 Fecha: <span id="cert-date">--/--/----</span></div>
+              </div>
+
+              <div class="cert-signature">
+                <strong>Ing. Jury Navas, Mg.</strong>
+                <span>Docente — 7mo Año A</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cert-actions no-print">
+            <button type="button" class="btn btn-primary" onclick="window.print()">
+              🖨️ Imprimir / Guardar PDF
+            </button>
+            <button type="button" class="btn btn-secondary" id="restart-btn">
+              🔄 Repetir el Quest
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="no-print">
+    Hecho con cariño para los estudiantes de <strong>7mo Año A • Escuela Gran Colombia</strong> (Ecuador).<br />
+    ¡Sigue aprendiendo y brillando cada día! 🌟
+  </footer>
+
+  <script>
+    // =========================================
+    // BANCO DE 10 PREGUNTAS DEL QUEST
+    // =========================================
+    const questions = [
+      {
+        subject: "Lengua y Literatura • Posesivos",
+        tagClass: "tag-indigo",
+        question: 'En la oración: "Ese cuaderno azul es mío", ¿qué tipo de palabra es "mío"?',
+        options: [
+          "Pronombre posesivo",
+          "Pronombre relativo",
+          "Verbo en pasado",
+          "Sustantivo propio"
+        ],
+        correct: 0,
+        explanation: "¡Muy bien! 'mío' es un pronombre posesivo porque reemplaza al nombre e indica pertenencia."
+      },
+      {
+        subject: "Lengua y Literatura • Posesivos",
+        tagClass: "tag-indigo",
+        question: "¿Cuál de estos grupos corresponde a la primera persona del plural de los pronombres posesivos?",
+        options: [
+          "mí, mío, mía, mis",
+          "tú, tuyo, tuya, tus",
+          "nuestro, nuestros, nuestra, nuestras",
+          "vuestro, vuestros, vuestra, vuestras"
+        ],
+        correct: 2,
+        explanation: "¡Exacto! Para nosotros/as usamos nuestro, nuestros, nuestra y nuestras."
+      },
+      {
+        subject: "Lengua y Literatura • Relativos",
+        tagClass: "tag-blue",
+        question: "¿Para qué se utilizan los pronombres relativos como que, quien, donde o cuyo?",
+        options: [
+          "Para contar números grandes",
+          "Para aludir a algo ya mencionado y evitar repetirlo",
+          "Para indicar únicamente el futuro",
+          "Para reemplazar los signos de puntuación"
+        ],
+        correct: 1,
+        explanation: "¡Genial! Evitan repetir al sujeto ya mencionado en la oración (referente anterior)."
+      },
+      {
+        subject: "Lengua y Literatura • Relativos",
+        tagClass: "tag-blue",
+        question: 'Identifica el pronombre relativo en: "La señora que me saludó es mi profesora."',
+        options: ["señora", "que", "saludó", "profesora"],
+        correct: 1,
+        explanation: "¡Perfecto! La palabra 'que' se refiere a 'La señora' para no repetirla."
+      },
+      {
+        subject: "Matemáticas • Geometría",
+        tagClass: "tag-emerald",
+        question: "¿Qué elemento geométrico no tiene dimensión ni medida y se denota con una letra mayúscula?",
+        options: ["La recta", "El segmento", "El punto", "El ángulo"],
+        correct: 2,
+        explanation: "¡Correcto! El punto no tiene dimensión ni medida y se representa con una letra mayúscula."
+      },
+      {
+        subject: "Matemáticas • Geometría",
+        tagClass: "tag-emerald",
+        question: "Es un trozo de recta que se extiende en un solo sentido desde un punto de origen:",
+        options: ["Segmento", "Semirrecta o rayo", "Recta paralela", "Punto"],
+        correct: 1,
+        explanation: "¡Excelente! La semirrecta o rayo tiene origen y continúa infinitamente en un solo sentido."
+      },
+      {
+        subject: "Matemáticas • Tipos de Rectas",
+        tagClass: "tag-orange",
+        question: "Dos rectas que se cortan formando un ángulo recto (90°) se llaman:",
+        options: [
+          "Rectas paralelas",
+          "Secantes oblicuas",
+          "Secantes perpendiculares",
+          "Segmentos libres"
+        ],
+        correct: 2,
+        explanation: "¡Así es! Las rectas perpendiculares se cruzan formando ángulos de 90°."
+      },
+      {
+        subject: "Matemáticas • Tipos de Rectas",
+        tagClass: "tag-orange",
+        question: "¿Cómo son dos rectas que, aunque se prolonguen al infinito, nunca se tocan?",
+        options: [
+          "Rectas paralelas",
+          "Rectas secantes",
+          "Rectas perpendiculares",
+          "Rectas oblicuas"
+        ],
+        correct: 0,
+        explanation: "¡Muy bien! Las rectas paralelas mantienen siempre la misma distancia y nunca se cruzan."
+      },
+      {
+        subject: "Matemáticas • Cálculo Mental",
+        tagClass: "tag-blue",
+        question: "Si redondeas cada sumando de 3,02 + 1,96 + 1,47 + 1,53 para hacer cálculo mental, ¿cuál es el resultado aproximado?",
+        options: ["6", "7", "8", "10"],
+        correct: 2,
+        explanation: "¡Brillante! 3 + 2 + 1,5 + 1,5 = 8."
+      },
+      {
+        subject: "Matemáticas • Estadística",
+        tagClass: "tag-emerald",
+        question: "¿Cuál es la frecuencia que se obtiene dividiendo la frecuencia absoluta entre el total de datos (y puede verse como fracción, decimal o porcentaje)?",
+        options: [
+          "Frecuencia absoluta",
+          "Frecuencia acumulada",
+          "Frecuencia relativa",
+          "Frecuencia geométrica"
+        ],
+        correct: 2,
+        explanation: "¡Felicitaciones! La frecuencia relativa muestra qué parte del total representa cada dato."
+      }
+    ];
+
+    // =========================================
+    // ESTADO DEL QUIZ
+    // =========================================
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let answered = false;
+
+    const letters = ["A", "B", "C", "D"];
+
+    const elQuizActive = document.getElementById("quiz-active");
+    const elCounter = document.getElementById("question-counter");
+    const elStreak = document.getElementById("streak-badge");
+    const elProgress = document.getElementById("progress-fill");
+    const elSubject = document.getElementById("question-subject");
+    const elQuestionText = document.getElementById("question-text");
+    const elOptions = document.getElementById("options-list");
+    const elFeedback = document.getElementById("feedback-box");
+    const elNextBtn = document.getElementById("next-btn");
+    const elResultPanel = document.getElementById("result-panel");
+    const elScoreCircle = document.getElementById("score-circle");
+    const elResultTitle = document.getElementById("result-title");
+    const elResultSubtitle = document.getElementById("result-subtitle");
+    const elCertForm = document.getElementById("cert-form");
+    const elStudentName = document.getElementById("student-name");
+    const elCertWrapper = document.getElementById("certificate-wrapper");
+    const elCertStudentName = document.getElementById("cert-student-name");
+    const elCertScore = document.getElementById("cert-score");
+    const elCertDate = document.getElementById("cert-date");
+    const elRestartBtn = document.getElementById("restart-btn");
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      answered = false;
+
+      elCounter.textContent = `Pregunta ${currentIndex + 1} de ${questions.length}`;
+      elStreak.textContent = `⭐ Puntos: ${score} | 🔥 Racha: ${streak}`;
+      elProgress.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+
+      elSubject.textContent = q.subject;
+      elSubject.className = `question-subject ${q.tagClass}`;
+      elQuestionText.textContent = q.question;
+
+      elOptions.innerHTML = "";
+      elFeedback.className = "feedback-box";
+      elFeedback.textContent = "";
+      elNextBtn.style.display = "none";
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="letter">${letters[idx]}</span><span>${opt}</span>`;
+        btn.addEventListener("click", () => selectOption(idx, btn));
+        elOptions.appendChild(btn);
+      });
+    }
+
+    function selectOption(selectedIdx, clickedBtn) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentIndex];
+      const allBtns = elOptions.querySelectorAll(".option-btn");
+
+      allBtns.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === q.correct) b.classList.add("correct");
+      });
+
+      if (selectedIdx === q.correct) {
+        score++;
+        streak++;
+        elFeedback.className = "feedback-box show ok";
+        elFeedback.textContent = `🎉 ¡Excelente! ${q.explanation}`;
+      } else {
+        streak = 0;
+        clickedBtn.classList.add("incorrect");
+        elFeedback.className = "feedback-box show no";
+        elFeedback.textContent = `💡 ¡Buen intento! La respuesta correcta es "${q.options[q.correct]}". ${q.explanation}`;
+      }
+
+      elStreak.textContent = `⭐ Puntos: ${score} | 🔥 Racha: ${streak}`;
+      elNextBtn.textContent =
+        currentIndex === questions.length - 1
+          ? "Ver mi puntaje final 🏆"
+          : "Siguiente pregunta →";
+      elNextBtn.style.display = "inline-flex";
+    }
+
+    elNextBtn.addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    function showResults() {
+      elQuizActive.style.display = "none";
+      elResultPanel.classList.add("show");
+      elScoreCircle.textContent = `${score}/10`;
+
+      if (score >= 9) {
+        elResultTitle.textContent = "🏆 ¡Increíble! Eres un/a campeón/a";
+        elResultSubtitle.textContent =
+          "Dominas muy bien los temas de Lengua y Literatura y Matemáticas. ¡Reclama tu certificado!";
+      } else if (score >= 7) {
+        elResultTitle.textContent = "🌟 ¡Excelente trabajo!";
+        elResultSubtitle.textContent =
+          "Lograste un gran resultado en el desafío. Escribe tu nombre para obtener tu certificado oficial.";
+      } else {
+        elResultTitle.textContent = "💪 ¡Muy buen esfuerzo!";
+        elResultSubtitle.textContent =
+          "¡Seguir practicando te hace cada día más fuerte! Puedes reclamar tu certificado o repetir el Quest.";
+      }
+
+      launchConfetti();
+    }
+
+    // Generar certificado al enviar el nombre
+    elCertForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawName = elStudentName.value.trim();
+      if (!rawName) return;
+
+      elCertStudentName.textContent = rawName;
+      elCertScore.textContent = `${score}/10`;
+
+      const now = new Date();
+      elCertDate.textContent = now.toLocaleDateString("es-EC", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      });
+
+      elCertWrapper.classList.add("show");
+      elCertWrapper.scrollIntoView({ behavior: "smooth", block: "center" });
+      launchConfetti();
+    });
+
+    // Reiniciar el Quest
+    elRestartBtn.addEventListener("click", () => {
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      elCertWrapper.classList.remove("show");
+      elResultPanel.classList.remove("show");
+      elQuizActive.style.display = "block";
+      elStudentName.value = "";
+      renderQuestion();
+      document.getElementById("quest").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // =========================================
+    // ANIMACIÓN DE CONFETI EN CANVAS
+    // =========================================
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#0071e3", "#5856d6", "#10b981", "#f97316", "#fbbf24", "#ec4899"];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.5,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 4 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5,
+        tiltAngle: Math.random() * Math.PI * 2
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.y += p.d;
+          p.tiltAngle += 0.08;
+          p.x += Math.sin(p.tiltAngle) * 1.4;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.r, p.r * 0.6, p.tiltAngle, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        frames++;
+        if (frames < 170) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    // Iniciar el Quest al cargar
+    renderQuestion();
+  </script>
+</body>
+</html>
